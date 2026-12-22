@@ -3,9 +3,13 @@ import { Geist } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { OnboardingGate } from "@/components/measurements/onboarding-gate";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geist = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
   title: "Amaris",
@@ -20,9 +24,11 @@ export default function RootLayout({
     <html lang="en" className={geist.variable}>
       <body>
         <AuthProvider>
-          <Header />
-          <main className="wrapper">{children}</main>
-          <Footer />
+          <OnboardingGate>
+            <Header />
+            <main className="wrapper">{children}</main>
+            <Footer />
+          </OnboardingGate>
         </AuthProvider>
       </body>
     </html>

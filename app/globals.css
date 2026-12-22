@@ -15,9 +15,11 @@
   html {
     @apply scroll-smooth scheme-light;
   }
+
   body {
     @apply bg-canvas font-sans text-ink;
   }
+
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;
   }
@@ -27,9 +29,11 @@
   .button {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50;
   }
+
   .button-primary {
     @apply bg-ink text-surface;
   }
+
   .button-secondary {
     @apply bg-fill text-ink;
   }
@@ -55,12 +59,15 @@
   .site-header {
     @apply border-b border-line bg-surface;
   }
+
   .site-header-inner {
     @apply flex min-h-16 items-center justify-between gap-4;
   }
+
   .brand {
     @apply flex items-center gap-2 font-bold;
   }
+
   .site-nav {
     @apply hidden gap-6 text-sm text-muted sm:flex;
   }
@@ -74,18 +81,23 @@
   .row {
     @apply flex flex-wrap gap-2;
   }
+
   .section {
     @apply mt-16 scroll-mt-6;
   }
+
   .section-title {
     @apply text-2xl font-bold md:text-3xl;
   }
+
   .section-text {
     @apply mt-1 text-sm text-muted;
   }
+
   .grid-three {
     @apply mt-6 grid gap-4 md:grid-cols-3;
   }
+
   .split {
     @apply grid items-center gap-6 md:grid-cols-2;
   }
@@ -93,15 +105,19 @@
   .hero {
     @apply mt-6 grid items-center gap-8 md:grid-cols-2 md:p-12;
   }
+
   .hero-copy {
     @apply grid justify-items-start gap-5;
   }
+
   .hero-title {
     @apply text-4xl leading-tight font-bold md:text-6xl;
   }
+
   .hero-text {
     @apply max-w-md text-muted;
   }
+
   .hero-grid {
     @apply grid grid-cols-2 gap-3;
   }
@@ -109,6 +125,7 @@
   .placeholder {
     @apply flex aspect-square w-full items-center justify-center rounded-xl bg-fill text-muted;
   }
+
   .placeholder-icon {
     @apply size-10;
   }
@@ -116,9 +133,11 @@
   .category-list {
     @apply mt-8 flex gap-5 overflow-x-auto md:justify-between;
   }
+
   .category {
     @apply grid w-24 shrink-0 justify-items-center gap-3 text-center text-sm font-medium;
   }
+
   .category-image {
     @apply rounded-full;
   }
@@ -126,18 +145,23 @@
   .product-grid {
     @apply mt-6 grid grid-cols-2 gap-3 md:grid-cols-4;
   }
+
   .clothing-image {
     @apply aspect-square w-full rounded-xl bg-fill object-contain;
   }
+
   .product {
     @apply p-3;
   }
+
   .product-info {
     @apply px-1 pt-3;
   }
+
   .product-name {
     @apply font-semibold;
   }
+
   .product-price {
     @apply mt-2 text-lg font-bold;
   }
@@ -145,9 +169,11 @@
   .size-row {
     @apply mt-3 flex items-center gap-4 rounded-lg border border-line p-3 text-sm;
   }
+
   .size-row-best {
     @apply border-ink font-semibold;
   }
+
   .size-label {
     @apply w-6 shrink-0 text-center font-bold;
   }
@@ -159,6 +185,7 @@
   .cta {
     @apply grid justify-items-center gap-3 rounded-2xl bg-ink px-6 py-12 text-center text-surface;
   }
+
   .cta-text {
     @apply text-sm;
   }
@@ -168,22 +195,46 @@
   .account {
     @apply flex gap-2;
   }
+
   .profile {
     @apply mx-auto mt-6 max-w-2xl;
   }
+
   .form {
     @apply mt-6 grid gap-4;
   }
+
   .form-grid {
     @apply grid gap-4 sm:grid-cols-2;
   }
+
   .field {
     @apply grid gap-1 text-sm font-medium;
   }
+
   .form-note {
     @apply text-sm text-muted;
   }
+
   .form-error {
     @apply text-sm text-danger;
+  }
+}
+
+@layer components {
+  .onboarding-overlay {
+    @apply fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-canvas/95 px-4 py-6 backdrop-blur-sm sm:items-center sm:py-10;
+  }
+
+  .onboarding-panel {
+    @apply my-auto w-full max-w-3xl rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-8;
+  }
+
+  .reference-preview {
+    @apply max-h-64 w-auto max-w-full rounded-xl border border-line object-contain;
+  }
+
+  .measurement-heading {
+    @apply flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between;
   }
 }
