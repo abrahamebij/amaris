@@ -122,6 +122,12 @@
     @apply rounded-full;
   }
 
+  .product-grid {
+    @apply mt-6 grid grid-cols-2 gap-3 md:grid-cols-4;
+  }
+  .clothing-image {
+    @apply aspect-square w-full rounded-xl bg-fill object-contain;
+  }
   .product {
     @apply p-3;
   }

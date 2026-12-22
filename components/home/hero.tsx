@@ -1,6 +1,7 @@
+import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Placeholder } from "@/components/ui/placeholder";
+import { products } from "@/lib/products";
 
 export function Hero() {
   return (
@@ -26,8 +27,16 @@ export function Hero() {
         </div>
       </div>
       <div className="hero-grid">
-        {[1, 2, 3, 4].map((item) => (
-          <Placeholder key={item} />
+        {products.slice(0, 4).map((product) => (
+          <Image
+            key={product.id}
+            src={product.image}
+            alt={product.name}
+            width={400}
+            height={400}
+            loading="eager"
+            className="clothing-image"
+          />
         ))}
       </div>
     </Card>

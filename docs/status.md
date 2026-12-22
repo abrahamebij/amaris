@@ -21,7 +21,7 @@
 - Tokens and styles
 - Button, Input, Card, Badge
 - Header, footer, layout
-- Temporary home page
+- Landing page: hero, categories, products, fit preview, how it works, call to action (clothing images wired, sample names and prices)
 
 ## To confirm
 - Clothsy API key
@@ -31,9 +31,13 @@
 
 ## Known limits
 - Sign in button is disabled until Phase 2
+- Clothing images are PNG; each must be under 4 MB for try-on
 
 ## Change log
 1. Phase 1 shell and project brief added
 2. Phases rewritten in detail, status file added
 3. Styles converted to Tailwind `@apply` with theme tokens
 4. Styles merged into `app/globals.css`
+5. Full landing page built from the wireframes
+6. Clothing images added to hero and products
+7. Product images switched to PNG
