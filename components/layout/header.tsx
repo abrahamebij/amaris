@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { AuthButton } from "@/components/auth/auth-button";
 
 export function Header() {
   return (
@@ -17,12 +17,11 @@ export function Header() {
           Amaris
         </Link>
         <nav className="site-nav">
-          <Link href="/">Home</Link>
+          <Link href="/#categories">Categories</Link>
+          <Link href="/#products">Products</Link>
           <Link href="/#how">How it works</Link>
         </nav>
-        <Button variant="secondary" disabled>
-          Sign in
-        </Button>
+        <AuthButton />
       </div>
     </header>
   );

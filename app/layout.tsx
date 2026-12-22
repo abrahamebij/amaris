@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import "./globals.css";
@@ -18,9 +19,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={geist.variable}>
       <body>
-        <Header />
-        <main className="wrapper">{children}</main>
-        <Footer />
+        <AuthProvider>
+          <Header />
+          <main className="wrapper">{children}</main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );
