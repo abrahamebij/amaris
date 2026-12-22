@@ -1,0 +1,39 @@
+# Amaris: Status
+
+**Current phase:** 1 (Foundation). Code written, not yet verified by a build.
+
+## Phases
+| Phase | State |
+|---|---|
+| 0. Setup | In progress |
+| 1. Foundation | Awaiting test |
+| 2. Accounts and measurements | Not started |
+| 3. Store | Not started |
+| 4. Fit verdict | Not started |
+| 5. Try-on | Not started |
+| 6. Cart and polish | Not started |
+| 7. Submission | Not started |
+
+## Working
+- `firebase` package added with pnpm
+
+## Built, untested
+- Tokens and styles
+- Button, Input, Card, Badge
+- Header, footer, layout
+- Temporary home page
+
+## To confirm
+- Clothsy API key
+- Logo at `public/logo/logo.png`
+- Firebase, GitHub and Vercel setup
+- Starter files deleted
+
+## Known limits
+- Sign in button is disabled until Phase 2
+
+## Change log
+1. Phase 1 shell and project brief added
+2. Phases rewritten in detail, status file added
+3. Styles converted to Tailwind `@apply` with theme tokens
+4. Styles merged into `app/globals.css`
