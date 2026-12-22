@@ -14,35 +14,23 @@
 | 6. Cart and polish | Not started |
 | 7. Submission | Not started |
 
-## Working
-- `firebase` package added with pnpm
-
 ## Built, untested
-- Tokens and styles
-- Button, Input, Card, Badge
-- Header, footer, layout
-- Landing page: hero, categories, products, fit preview, how it works, call to action (clothing images wired, sample names and prices)
-
+- Landing page and shared UI components
 - Google sign-in and sign-out
-- Measurement form (inches and cm) with validation
-- Profile page and Firestore save
-- Firestore rules file (must be published in the Firebase console)
+- Mandatory post-login registration: name, reference picture and measurements
+- Measurement form with inches/cm support and validation
+- Firestore profile persistence
+- Reference picture upload through a server-side ImgBB integration
+- Firebase ID-token verification on the image upload route
 
-## To confirm
-- Clothsy API key
-- Logo at `public/logo/logo.png`
-- Firebase, GitHub and Vercel setup
-- Starter files deleted
+## Setup still required
+- Add the Firebase web app values to `.env.local`
+- Add `IMGBB_API_KEY` to `.env.local` without a `NEXT_PUBLIC_` prefix
+- Keep Firestore enabled and publish the existing Firestore rules
+- Firebase Storage is not required for reference picture uploads
+- Test a new account, returning account, image upload and measurement edits
 
 ## Known limits
-- Clothing images are PNG; each must be under 4 MB for try-on
-
-## Change log
-1. Phase 1 shell and project brief added
-2. Phases rewritten in detail, status file added
-3. Styles converted to Tailwind `@apply` with theme tokens
-4. Styles merged into `app/globals.css`
-5. Full landing page built from the wireframes
-6. Clothing images added to hero and products
-7. Product images switched to PNG
-8. Phase 2: sign-in, measurements and Firestore rules
+- Reference picture upload currently accepts JPG, PNG and WebP files up to 8 MB
+- ImgBB hosts the image; Firestore stores its returned URL
+- Clothing images must remain under the project's existing try-on size limit

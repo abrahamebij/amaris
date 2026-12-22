@@ -1,7 +1,4 @@
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
-
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
-
 import { getFirebase } from "@/lib/firebase";
 import type { Measurements, Unit } from "@/lib/measurements";
 
@@ -18,36 +15,54 @@ type ProfileInput = Partial<Pick<Profile, "name" | "measurements" | "unit">> & {
 
 export async function loadProfile(uid: string) {
   const snapshot = await getDoc(doc(getFirebase().db, "users", uid));
-
   return snapshot.exists() ? (snapshot.data() as Profile) : null;
+}
+
+async function uploadReferenceImage(image: File) {
+  const user = getFirebase().auth.currentUser;
+
+  if (!user) {
+    throw new Error("You must be signed in to upload a reference picture.");
+  }
+
+  const idToken = await user.getIdToken();
+  const formData = new FormData();
+  formData.append("image", image);
+
+  const response = await fetch("/api/reference-image", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${idToken}` },
+    body: formData,
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || !result?.imageUrl) {
+    throw new Error(result?.error ?? "Reference picture upload failed.");
+  }
+
+  return result.imageUrl as string;
 }
 
 export async function saveProfile(uid: string, profile: ProfileInput) {
   const { referenceImage, ...data } = profile;
-
-  const { db, storage } = getFirebase();
-
+  const { db } = getFirebase();
   const existing = await loadProfile(uid);
 
   let referenceImageUrl = existing?.referenceImageUrl ?? "";
 
   if (referenceImage) {
-    const imageRef = ref(
-      storage,
-      `users/${uid}/reference/${Date.now()}-${referenceImage.name}`,
-    );
-
-    await uploadBytes(imageRef, referenceImage, {
-      contentType: referenceImage.type,
-    });
-
-    referenceImageUrl = await getDownloadURL(imageRef);
+    referenceImageUrl = await uploadReferenceImage(referenceImage);
   }
 
-  await setDoc(doc(db, "users", uid), {
-    ...existing,
-    ...data,
-    referenceImageUrl,
-    updatedAt: serverTimestamp(),
-  });
+  await setDoc(
+    doc(db, "users", uid),
+    {
+      ...existing,
+      ...data,
+      referenceImageUrl,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true },
+  );
 }
