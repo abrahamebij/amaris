@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth/auth-provider";
 import { useProfileChecking } from "@/components/auth/profile-status";
 import { Button } from "@/components/ui/button";
+import { FaGoogle } from "react-icons/fa";
 
 export function AuthButton() {
   const { user, loading, signIn, logOut } = useAuth();
@@ -23,8 +24,12 @@ export function AuthButton() {
 
   if (!user) {
     return (
-      <Button variant="secondary" onClick={handleSignIn}>
-        Sign in
+      <Button
+        variant="secondary"
+        onClick={handleSignIn}
+        className="flex items-center gap-2"
+      >
+        <FaGoogle size={12} /> Sign in
       </Button>
     );
   }
