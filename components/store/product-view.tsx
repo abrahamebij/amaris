@@ -14,6 +14,7 @@ export function ProductView({ product }: { product: Product }) {
   const [closest, setClosest] = useState<{ uid: string; size: string } | null>(
     null,
   );
+  const [fitSuitable, setFitSuitable] = useState<boolean | null>(null);
 
   const fitted = closest && closest.uid === user?.uid ? closest.size : null;
   const selected = picked ?? fitted ?? product.sizeChart[0].size;
@@ -47,8 +48,9 @@ export function ProductView({ product }: { product: Product }) {
           picked={picked}
           onPick={setPicked}
           onFit={setClosest}
+          onSelectionFit={setFitSuitable}
         />
-        <ProductActions product={product} />
+        <ProductActions product={product} selectedSize={selected} fitSuitable={fitSuitable} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./store.css";
+@import "./cart.css";
 @theme inline {
   --color-canvas: #f4f4f4;
   --color-surface: #ffffff;

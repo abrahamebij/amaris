@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { OnboardingGate } from "@/components/measurements/onboarding-gate";
+import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 const geist = Geist({
@@ -24,11 +25,13 @@ export default function RootLayout({
     <html lang="en" className={geist.variable}>
       <body>
         <AuthProvider>
-          <OnboardingGate>
-            <Header />
-            <main className="wrapper">{children}</main>
-            <Footer />
-          </OnboardingGate>
+          <QueryProvider>
+            <OnboardingGate>
+              <Header />
+              <main className="wrapper">{children}</main>
+              <Footer />
+            </OnboardingGate>
+          </QueryProvider>
         </AuthProvider>
       </body>
     </html>

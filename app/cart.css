@@ -1,0 +1,91 @@
+@layer components {
+  .site-header-actions {
+    @apply flex items-center gap-3;
+  }
+  .cart-nav-link {
+    @apply inline-flex items-center gap-2 text-sm font-semibold;
+  }
+  .cart-count {
+    @apply flex size-6 items-center justify-center rounded-full bg-fill text-xs;
+  }
+  .cart-page,
+  .checkout-page {
+    @apply mt-8;
+  }
+  .cart-layout,
+  .checkout-layout {
+    @apply mt-6 grid items-start gap-5 lg:grid-cols-[1fr_20rem];
+  }
+  .cart-items {
+    @apply grid gap-3;
+  }
+  .cart-item {
+    @apply flex gap-4 p-4;
+  }
+  .cart-item-image {
+    @apply size-24 shrink-0 rounded-lg bg-fill object-contain sm:size-36;
+  }
+  .cart-item-copy {
+    @apply min-w-0 flex-1;
+  }
+  .cart-item-heading {
+    @apply flex flex-wrap items-start justify-between gap-2;
+  }
+  .cart-line-price {
+    @apply font-bold;
+  }
+  .cart-item-controls {
+    @apply mt-3 flex flex-wrap items-center gap-3;
+  }
+  .cart-quantity-label {
+    @apply text-sm text-muted;
+  }
+  .cart-quantity {
+    @apply min-h-9 w-16 rounded-lg border border-line bg-surface px-2 text-center;
+  }
+  .cart-remove {
+    @apply cursor-pointer border-0 bg-transparent;
+  }
+  .cart-summary {
+    @apply grid gap-4;
+  }
+  .cart-summary-row {
+    @apply flex items-start justify-between gap-4 text-sm;
+  }
+  .cart-checkout-link,
+  .cart-shop-link {
+    @apply w-full no-underline;
+  }
+  .checkout-details {
+    @apply grid gap-3;
+  }
+  .checkout-confirmation {
+    @apply mx-auto grid max-w-xl justify-items-start gap-4;
+  }
+  .checkout-order-id {
+    @apply rounded-lg bg-fill p-3 text-sm;
+  }
+  .divider-line {
+    @apply my-2 border-t border-line;
+  }
+  .fit-warning {
+    @apply grid gap-3 rounded-xl border border-line bg-fill p-4;
+  }
+  .fit-warning h2 {
+    @apply font-semibold;
+  }
+  .form-success {
+    @apply text-sm text-ink;
+  }
+  @media (max-width: 639px) {
+    .site-header-inner {
+      @apply flex-wrap py-3;
+    }
+    .site-header-actions {
+      @apply ml-auto;
+    }
+    .cart-item {
+      @apply items-start;
+    }
+  }
+}

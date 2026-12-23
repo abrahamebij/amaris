@@ -101,14 +101,16 @@
 **Goal:** a complete journey with no dead ends.
 
 **Tasks**
-- Cart from the cart wireframe and mock checkout
-- Warning before buying an unsuitable size
-- Empty, loading and error states
+- Persistent cart with Zustand
+- Cart item quantity and removal controls with stock validation
+- Warning before adding a size the fit checker considers unsuitable
+- Mock checkout mutation with React Query
+- Empty, loading, error and confirmation states
 - Accessibility and mobile pass
 
-**Expected output:** sign in to mock order without confusion.
+**Expected output:** add a product and size, review the cart, and complete a mock order without confusion.
 
-**Done when:** a first-time tester finishes the flow without help.
+**Done when:** a first-time tester finishes the flow without help, cart contents persist after refresh, and stock limits are enforced.
 
 ## Phase 7: Submission
 **Goal:** a complete Devpost entry.

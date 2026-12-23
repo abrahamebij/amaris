@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,6 +31,7 @@ type FitVerdictProps = {
   picked: string | null;
   onPick: (size: string) => void;
   onFit: (fitted: { uid: string; size: string }) => void;
+  onSelectionFit: (suitable: boolean | null) => void;
 };
 
 export function FitVerdict({
@@ -38,6 +39,7 @@ export function FitVerdict({
   picked,
   onPick,
   onFit,
+  onSelectionFit,
 }: FitVerdictProps) {
   const { user, loading, signIn } = useAuth();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -63,10 +65,17 @@ export function FitVerdict({
 
   const ready = !!user && loaded?.uid === user.uid;
   const measurements = ready ? loaded.profile?.measurements : undefined;
-  const fit = measurements ? checkFit(product, measurements) : null;
+  const fit = useMemo(
+    () => (measurements ? checkFit(product, measurements) : null),
+    [measurements, product],
+  );
   const unit = loaded?.profile?.unit ?? "cm";
   const selected = picked ?? fit?.closest.size ?? product.sizeChart[0].size;
   const result = fit?.sizes.find((size) => size.size === selected);
+
+  useEffect(() => {
+    onSelectionFit(result ? result.fits && result.stock > 0 : null);
+  }, [selected, fit, onSelectionFit, result]);
 
   let headline = "";
   if (fit) {

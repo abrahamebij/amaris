@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AuthButton } from "@/components/auth/auth-button";
+import { CartLink } from "@/components/layout/cart-link";
 
 export function Header() {
   return (
@@ -21,7 +22,10 @@ export function Header() {
           <Link href="/#categories">Categories</Link>
           <Link href="/#how">How it works</Link>
         </nav>
-        <AuthButton />
+        <div className="site-header-actions">
+          <CartLink />
+          <AuthButton />
+        </div>
       </div>
     </header>
   );
