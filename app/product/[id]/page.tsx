@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { FitVerdict } from "@/components/store/fit-verdict";
 import { ProductActions } from "@/components/store/product-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -47,6 +48,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <h1 className="product-detail-title">{product.name}</h1>
           <p className="product-detail-price">${product.price}</p>
           <p className="product-description">{product.description}</p>
+          <FitVerdict key={product.id} product={product} />
           <ProductActions />
         </div>
       </div>
