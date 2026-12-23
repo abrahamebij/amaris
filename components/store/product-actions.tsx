@@ -1,11 +1,11 @@
+import { TryOn } from "@/components/store/try-on";
 import { Button } from "@/components/ui/button";
+import type { Product } from "@/lib/products";
 
-export function ProductActions() {
+export function ProductActions({ product }: { product: Product }) {
   return (
     <div className="product-actions">
-      <Button disabled title="Virtual try-on is coming in Phase 5">
-        Try on
-      </Button>
+      <TryOn product={product} />
       <Button
         variant="secondary"
         disabled
@@ -13,9 +13,7 @@ export function ProductActions() {
       >
         Buy
       </Button>
-      <p className="form-note">
-        Try-on and checkout will be enabled in the next phases.
-      </p>
+      <p className="form-note">Checkout arrives in the next phase.</p>
     </div>
   );
 }

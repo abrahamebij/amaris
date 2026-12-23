@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <p className="product-detail-price">${product.price}</p>
           <p className="product-description">{product.description}</p>
           <FitVerdict key={product.id} product={product} />
-          <ProductActions />
+          <ProductActions key={`actions-${product.id}`} product={product} />
         </div>
       </div>
       <Card className="size-chart-card">

@@ -1,4 +1,5 @@
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+import { compressImage } from "@/lib/compress-image";
 import { getFirebase } from "@/lib/firebase";
 import type { Measurements, Unit } from "@/lib/measurements";
 
@@ -24,7 +25,7 @@ async function uploadReferenceImage(image: File) {
     throw new Error("You must be signed in to upload a reference picture.");
 
   const formData = new FormData();
-  formData.append("image", image);
+  formData.append("image", await compressImage(image));
   const response = await fetch("/api/reference-image", {
     method: "POST",
     headers: { Authorization: `Bearer ${await user.getIdToken()}` },
