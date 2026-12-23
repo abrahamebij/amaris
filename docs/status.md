@@ -5,7 +5,7 @@
 ## Phases
 | Phase | State |
 |---|---|
-| 0. Setup | In progress |
+| 0. Setup | Done |
 | 1. Foundation | Done, tested |
 | 2. Accounts and measurements | Done, tested |
 | 3. Store | Done, tested |
