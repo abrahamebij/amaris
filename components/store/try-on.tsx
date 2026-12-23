@@ -38,7 +38,7 @@ export function TryOn({ product }: { product: Product }) {
   }
 
   return (
-    <>
+    <div className="flex-1 self-end flex flex-col gap-2 mt-4">
       {user && (
         <label className="consent">
           <input
@@ -52,6 +52,7 @@ export function TryOn({ product }: { product: Product }) {
       <Button
         disabled={loading || busy || (!!user && !consent)}
         onClick={handleClick}
+        className="w-full"
       >
         {busy ? "Creating your try-on…" : user ? "Try on" : "Sign in to try on"}
       </Button>
@@ -76,6 +77,6 @@ export function TryOn({ product }: { product: Product }) {
           <AiInfo />
         </div>
       )}
-    </>
+    </div>
   );
 }

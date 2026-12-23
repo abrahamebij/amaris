@@ -451,14 +451,14 @@
   .desktop-auth {
     @apply block;
   }
-  .product-detail-image-wrap {
-    @apply grid gap-3;
+  .product-detail-media {
+    @apply grid content-start gap-3;
   }
-  .product-detail-image-wrap .product-actions {
+  .product-detail-media .product-actions {
     @apply mt-0 w-full max-w-none;
   }
   .product-add-button {
-    @apply border border-ink bg-white text-ink hover:bg-neutral-100;
+    @apply w-full border-0 bg-white text-ink shadow-none hover:bg-neutral-100;
   }
   .product-detail-copy {
     @apply content-start;

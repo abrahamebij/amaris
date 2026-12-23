@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { TryOn } from "@/components/store/try-on";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/lib/cart-store";
 import type { Product } from "@/lib/products";
@@ -40,8 +39,9 @@ export function ProductActions({
 
   return (
     <div className="product-actions">
-      <TryOn product={product} />
       <Button
+        variant="secondary"
+        className="product-add-button"
         onClick={addToCart}
         disabled={stock < 1 || quantityInCart >= stock}
       >
