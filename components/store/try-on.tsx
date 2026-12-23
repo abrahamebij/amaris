@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { AiInfo } from "@/components/store/ai-info";
 import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
 import { runTryOn, savedResult } from "@/lib/tryon-client";
@@ -39,7 +40,7 @@ export function TryOn({ product }: { product: Product }) {
   return (
     <>
       {user && (
-        <label className="row form-note">
+        <label className="consent">
           <input
             type="checkbox"
             checked={consent}
@@ -54,11 +55,6 @@ export function TryOn({ product }: { product: Product }) {
       >
         {busy ? "Creating your try-on…" : user ? "Try on" : "Sign in to try on"}
       </Button>
-      {busy && (
-        <p className="form-note" role="status">
-          This usually takes under 30 seconds.
-        </p>
-      )}
       {error && (
         <p className="form-error" role="alert">
           {error}{" "}
@@ -68,19 +64,17 @@ export function TryOn({ product }: { product: Product }) {
         </p>
       )}
       {result && result.uid === user?.uid && (
-        <figure>
+        <div className="overlay-anchor">
           <Image
             src={result.url}
             alt={`You wearing the ${product.name}`}
             width={900}
             height={1350}
             unoptimized
-            className="product-detail-image"
+            className="tryon-image"
           />
-          <figcaption className="form-note">
-            AI-generated preview. It shows the look, not the exact fit.
-          </figcaption>
-        </figure>
+          <AiInfo />
+        </div>
       )}
     </>
   );

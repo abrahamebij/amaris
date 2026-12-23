@@ -21,100 +21,101 @@ function describe(size: SizeResult, unit: Unit) {
         return `sleeves ${area.status === "tight" ? "short" : "long"} by ${amount}`;
       return `${area.status} at the ${area.label.toLowerCase()} by ${amount}`;
     });
-  if (!issues.length) return `${size.size} fits you well.`;
-  const text = issues.join(", ");
-  return `${size.size}: ${text}.`;
+  return issues.length
+    ? `${size.size}: ${issues.join(", ")}.`
+    : `${size.size} fits you well.`;
 }
 
-export function FitVerdict({ product }: { product: Product }) {
+type FitVerdictProps = {
+  product: Product;
+  picked: string | null;
+  onPick: (size: string) => void;
+  onFit: (fitted: { uid: string; size: string }) => void;
+};
+
+export function FitVerdict({
+  product,
+  picked,
+  onPick,
+  onFit,
+}: FitVerdictProps) {
   const { user, loading, signIn } = useAuth();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
     let active = true;
     const uid = user.uid;
     loadProfile(uid)
-      .then((profile) => active && setLoaded({ uid, profile, failed: false }))
+      .then((profile) => {
+        if (!active) return;
+        setLoaded({ uid, profile, failed: false });
+        const closest = profile?.measurements
+          ? checkFit(product, profile.measurements)?.closest
+          : null;
+        if (closest) onFit({ uid, size: closest.size });
+      })
       .catch(() => active && setLoaded({ uid, profile: null, failed: true }));
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, product, onFit]);
 
-  if (loading || (user && loaded?.uid !== user.uid)) {
-    return <p className="form-note">Checking your fit…</p>;
-  }
-  if (!user) {
-    return (
-      <Card className="product-actions">
-        <p className="section-text">Sign in to see which size fits you.</p>
-        <Button onClick={() => signIn()}>Check my fit</Button>
-      </Card>
-    );
-  }
-  if (loaded?.failed)
-    return (
-      <p className="form-error">
-        Could not load your measurements. Refresh to try again.
-      </p>
-    );
-
-  const fit = loaded?.profile?.measurements
-    ? checkFit(product, loaded.profile.measurements)
-    : null;
-  if (!fit) {
-    return (
-      <Card className="product-actions">
-        <p className="section-text">
-          Add your measurements to check this size guide.
-        </p>
-        <Link href="/profile" className="button button-primary">
-          Add measurements
-        </Link>
-      </Card>
-    );
-  }
-
+  const ready = !!user && loaded?.uid === user.uid;
+  const measurements = ready ? loaded.profile?.measurements : undefined;
+  const fit = measurements ? checkFit(product, measurements) : null;
   const unit = loaded?.profile?.unit ?? "cm";
-  const { sizes, best, closest } = fit;
-  const selected = sizes.find((size) => size.size === picked) ?? closest;
-  let headline = `No size fits you well. ${closest.size} is the closest.`;
-  if (best)
-    headline =
-      best.stock > 0
-        ? `Your size is ${best.size}.`
-        : `${best.size} fits you, but it is sold out.`;
+  const selected = picked ?? fit?.closest.size ?? product.sizeChart[0].size;
+  const result = fit?.sizes.find((size) => size.size === selected);
+
+  let headline = "";
+  if (fit) {
+    const { best, closest } = fit;
+    headline = `No size fits you well. ${closest.size} is the closest.`;
+    if (best)
+      headline =
+        best.stock > 0
+          ? `Your size is ${best.size}.`
+          : `${best.size} fits you, but it is sold out.`;
+  }
 
   return (
     <Card className="product-actions">
-      <p className="product-name" role="status">
-        {headline}
-      </p>
+      {headline && (
+        <p className="product-name" role="status">
+          {headline}
+        </p>
+      )}
       <div className="row">
-        {sizes.map((size) => (
+        {product.sizeChart.map(({ size }) => (
           <button
-            key={size.size}
+            key={size}
             type="button"
-            aria-pressed={size.size === selected.size}
+            aria-pressed={size === selected}
             className={
-              size.size === selected.size
+              size === selected
                 ? "filter-chip filter-chip-active"
                 : "filter-chip"
             }
-            onClick={() => setPicked(size.size)}
+            onClick={() => onPick(size)}
           >
-            {size.size}
+            {size}
           </button>
         ))}
       </div>
-      <p className="section-text">{describe(selected, unit)}</p>
-      <p className={selected.stock > 0 ? "form-note" : "form-error"}>
-        {selected.stock > 0 ? `${selected.stock} in stock` : "Sold out"}
-      </p>
-      {!selected.fits && (
-        <p className="form-error">This size is not recommended for you.</p>
+      {result && <p className="section-text">{describe(result, unit)}</p>}
+      {!loading && !user && (
+        <Button variant="secondary" onClick={() => signIn()}>
+          Check my fit
+        </Button>
+      )}
+      {ready && !fit && !loaded.failed && (
+        <Link href="/profile" className="text-link">
+          Add measurements
+        </Link>
+      )}
+      {ready && loaded.failed && (
+        <p className="form-error">Could not load your measurements.</p>
       )}
     </Card>
   );

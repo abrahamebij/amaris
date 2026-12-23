@@ -1,44 +1,54 @@
 # Amaris: Status
 
-**Current phase:** 4 (Fit verdict). Code written; calculations tested, app not yet built.
+**Current phase:** 5 done. Product page UI fixes await testing. Phase 6 not started.
 
 ## Phases
+
 | Phase | State |
 |---|---|
 | 0. Setup | Done |
-| 1. Foundation | Done, tested |
-| 2. Accounts and measurements | Done, tested |
-| 3. Store | Done, tested |
-| 4. Fit verdict | Awaiting test |
-| 5. Try-on | Not started |
+| 1. Foundation | Done |
+| 2. Accounts and measurements | Done |
+| 3. Store | Done |
+| 4. Fit verdict | Done |
+| 5. Try-on | Done |
 | 6. Cart and polish | Not started |
 | 7. Submission | Not started |
 
 ## Built
+
 - Landing page with hero, categories and featured products
 - Shop page with category filters and search
-- Eight hardcoded products with images, descriptions and prices
-- Product detail pages with size charts and stock per size
-- Fit verdict: best size, tight or loose areas and stock, using category ease allowances
-- Buy and Try on actions are visible but disabled until their planned phases
+- Eight hardcoded products with size charts and stock per size
 - Google sign-in and sign-out
-- Mandatory post-login onboarding: name, reusable reference picture and measurements
-- Reference picture upload through a server-side ImgBB integration
-- Firestore profile persistence and measurement editing
-- Navbar-level account-checking indicator; no full-screen preparing-account loading screen
+- Onboarding with name, reference picture and measurements
+- Reference picture upload through ImgBB, converted to JPEG
+- Profile saved in Firestore, with measurement editing
+- Fit verdict with best size and tight or loose areas
+- Virtual try-on with Clothsy, with consent and saved results
+
+## Awaiting test
+
+- Stock badge on the product image
+- Consent checkbox on one line with a charcoal tick
+- AI info tooltip on the try-on result
+- Shorter product page text
 
 ## Known limits
-- Product catalogue and stock are hardcoded sample data
-- Ease allowances in `lib/fit.ts` are estimates and need real-world checking
-- Product size-chart values are sample garment measurements in centimetres
-- Try-on and checkout are intentionally not active until Phases 5 and 6
-- Reference image upload accepts JPG, PNG and WebP files up to 8 MB
-- ImgBB hosts the reference image; Firestore stores its returned URL
+
+- Catalogue, stock and size charts are sample data
+- Fit allowances are estimates, to be refined later
+- Try-on cooldown is per server instance, so it is not a hard spending cap
+- Checkout is not active until Phase 6
+- Clothing photos show brand labels; replace them before recording the demo
 
 ## Change log
+
 1. Phase 1 shell and landing page
-2. Phase 2 authentication, mandatory onboarding and measurement profiles
-3. Replaced Firebase Storage reference-image uploads with server-side ImgBB uploads
-4. Removed the full-screen account-preparation loading state and moved status to the navbar
-5. Phase 3: product catalogue, shop filters, product details, size charts and stock
-6. Phase 4: fit verdict on product pages
+2. Phase 2 authentication, onboarding and measurement profiles
+3. Reference picture uploads moved to ImgBB
+4. Account status moved to the navbar
+5. Phase 3 catalogue, shop filters, product pages, size charts and stock
+6. Phase 4 fit verdict
+7. Phase 5 virtual try-on
+8. UI fixes: stock badge, inline consent checkbox, AI info tooltip, less text

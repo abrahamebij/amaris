@@ -6,14 +6,9 @@ export function ProductActions({ product }: { product: Product }) {
   return (
     <div className="product-actions">
       <TryOn product={product} />
-      <Button
-        variant="secondary"
-        disabled
-        title="Cart and checkout are coming in Phase 6"
-      >
+      <Button variant="secondary" disabled>
         Buy
       </Button>
-      <p className="form-note">Checkout arrives in the next phase.</p>
     </div>
   );
 }

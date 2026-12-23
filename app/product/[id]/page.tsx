@@ -1,9 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { FitVerdict } from "@/components/store/fit-verdict";
-import { ProductActions } from "@/components/store/product-actions";
+import { ProductView } from "@/components/store/product-view";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getProduct, products } from "@/lib/products";
@@ -32,36 +30,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Link href="/shop" className="back-link">
         ← Back to shop
       </Link>
-      <div className="product-detail-grid">
-        <div className="product-detail-image-wrap">
-          <Image
-            src={product.image}
-            alt={product.name}
-            width={900}
-            height={900}
-            priority
-            className="product-detail-image"
-          />
-        </div>
-        <div className="product-detail-copy">
-          <Badge>{product.category}</Badge>
-          <h1 className="product-detail-title">{product.name}</h1>
-          <p className="product-detail-price">${product.price}</p>
-          <p className="product-description">{product.description}</p>
-          <FitVerdict key={product.id} product={product} />
-          <ProductActions key={`actions-${product.id}`} product={product} />
-        </div>
-      </div>
+      <ProductView key={product.id} product={product} />
       <Card className="size-chart-card">
         <div className="size-chart-heading">
           <div>
             <h2 className="section-title">Size guide</h2>
-            <p className="section-text">
-              Garment measurements in centimetres. Stock is updated with this
-              sample catalogue.
-            </p>
+            <p className="section-text">Garment measurements in cm.</p>
           </div>
-          <Badge>Size & stock</Badge>
         </div>
         <div className="table-scroll">
           <table className="size-chart">
