@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useCartStore } from "@/lib/cart-store";
 import type { Product } from "@/lib/products";
+import { FaCartPlus } from "react-icons/fa6";
 
 export function ProductActions({
   product,
@@ -41,7 +42,7 @@ export function ProductActions({
     <div className="product-actions">
       <Button
         variant="secondary"
-        className="product-add-button"
+        className="product-add-button flex gap-2"
         onClick={addToCart}
         disabled={stock < 1 || quantityInCart >= stock}
       >
@@ -50,6 +51,7 @@ export function ProductActions({
           : quantityInCart >= stock
             ? "Maximum quantity in cart"
             : "Add to cart"}
+        <FaCartPlus size={16} />
       </Button>
       {added && (
         <p className="form-success" role="status">

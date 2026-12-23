@@ -33,16 +33,13 @@ export default function CartPage() {
   const validItems = items.filter((item) => getProduct(item.productId));
   if (!validItems.length) {
     return (
-      <section className="page-heading space-y-2">
+      <section className="page-heading">
         <p className="eyebrow">YOUR BAG</p>
         <h1 className="section-title">Your cart is empty</h1>
         <p className="section-text">
           Find something you love, then add your size.
         </p>
-        <Link
-          href="/shop"
-          className="button button-primary cart-shop-link mt-4"
-        >
+        <Link href="/shop" className="button button-primary cart-shop-link">
           Explore the shop
         </Link>
       </section>
@@ -50,7 +47,7 @@ export default function CartPage() {
   }
 
   return (
-    <section className="cart-page">
+    <section className="cart-page flex flex-col gap-4 mx-auto">
       <div className="page-heading">
         <p className="eyebrow">YOUR BAG</p>
         <h1 className="section-title">Shopping cart</h1>
