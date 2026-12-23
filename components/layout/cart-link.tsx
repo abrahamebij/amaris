@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaShoppingCart } from "react-icons/fa";
 import { useCartStore } from "@/lib/cart-store";
 
 export function CartLink() {
@@ -13,9 +14,10 @@ export function CartLink() {
     <Link
       href="/cart"
       className="cart-nav-link"
-      aria-label={`Cart, ${count} items`}
+      aria-label={`Shopping cart, ${count} items`}
     >
-      Cart <span className="cart-count">{hydrated ? count : "–"}</span>
+      <FaShoppingCart aria-hidden="true" />
+      <span className="cart-count">{hydrated ? count : "–"}</span>
     </Link>
   );
 }

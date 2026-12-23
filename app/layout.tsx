@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { QueryProvider } from "@/components/providers/query-provider";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { OnboardingGate } from "@/components/measurements/onboarding-gate";
-import { QueryProvider } from "@/components/providers/query-provider";
 import "./globals.css";
 
 const geist = Geist({
@@ -24,15 +24,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={geist.variable}>
       <body>
-        <AuthProvider>
-          <QueryProvider>
+        <QueryProvider>
+          <AuthProvider>
             <OnboardingGate>
               <Header />
               <main className="wrapper">{children}</main>
               <Footer />
             </OnboardingGate>
-          </QueryProvider>
-        </AuthProvider>
+          </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

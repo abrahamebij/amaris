@@ -1,13 +1,21 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
 import { AuthButton } from "@/components/auth/auth-button";
 import { CartLink } from "@/components/layout/cart-link";
 
 export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
     <header className="site-header">
       <div className="wrapper site-header-inner">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" onClick={closeMenu}>
           <Image
             src="/logo/logo.png"
             alt=""
@@ -17,14 +25,47 @@ export function Header() {
           />
           Amaris
         </Link>
-        <nav className="site-nav">
-          <Link href="/shop">Shop</Link>
-          <Link href="/#categories">Categories</Link>
-          <Link href="/#how">How it works</Link>
+
+        <nav
+          id="mobile-navigation"
+          className={`site-nav${menuOpen ? " site-nav-open" : ""}`}
+          aria-label="Main navigation"
+        >
+          <Link href="/shop" onClick={closeMenu}>
+            Shop
+          </Link>
+          <Link href="/#categories" onClick={closeMenu}>
+            Categories
+          </Link>
+          <Link href="/#how" onClick={closeMenu}>
+            How it works
+          </Link>
+          <Link href="/profile" onClick={closeMenu}>
+            My fit
+          </Link>
         </nav>
+
         <div className="site-header-actions">
           <CartLink />
-          <AuthButton />
+          <div className="desktop-auth">
+            <AuthButton />
+          </div>
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={
+              menuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? (
+              <FiX aria-hidden="true" />
+            ) : (
+              <FiMenu aria-hidden="true" />
+            )}
+          </button>
         </div>
       </div>
     </header>
