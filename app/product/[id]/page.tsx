@@ -27,9 +27,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   return (
     <section className="section product-detail">
-      <Link href="/shop" className="back-link">
-        ← Back to shop
-      </Link>
       <ProductView key={product.id} product={product} />
       <Card className="size-chart-card">
         <div className="size-chart-heading">
