@@ -20,27 +20,20 @@ export async function loadProfile(uid: string) {
 
 async function uploadReferenceImage(image: File) {
   const user = getFirebase().auth.currentUser;
-
-  if (!user) {
+  if (!user)
     throw new Error("You must be signed in to upload a reference picture.");
-  }
 
-  const idToken = await user.getIdToken();
   const formData = new FormData();
   formData.append("image", image);
-
   const response = await fetch("/api/reference-image", {
     method: "POST",
-    headers: { Authorization: `Bearer ${idToken}` },
+    headers: { Authorization: `Bearer ${await user.getIdToken()}` },
     body: formData,
   });
-
   const result = await response.json();
-
   if (!response.ok || !result?.imageUrl) {
     throw new Error(result?.error ?? "Reference picture upload failed.");
   }
-
   return result.imageUrl as string;
 }
 
@@ -48,12 +41,9 @@ export async function saveProfile(uid: string, profile: ProfileInput) {
   const { referenceImage, ...data } = profile;
   const { db } = getFirebase();
   const existing = await loadProfile(uid);
-
   let referenceImageUrl = existing?.referenceImageUrl ?? "";
-
-  if (referenceImage) {
+  if (referenceImage)
     referenceImageUrl = await uploadReferenceImage(referenceImage);
-  }
 
   await setDoc(
     doc(db, "users", uid),

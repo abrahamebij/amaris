@@ -4,7 +4,7 @@
 - Every written file stays under 300 lines (the generated lockfile is exempt).
 - Semantic class names only. No inline styles or arbitrary classes.
 - shadcn-style components.
-- Light grey and charcoal black. Status colors only when needed.
+- Light grey and charcoal black. Status colours only when needed.
 - The Clothsy key never reaches the browser.
 - All md files live in `docs/`. `status.md` is updated with every code change.
 
@@ -32,7 +32,7 @@
 - Header, footer, root layout
 - Temporary home page with a hero and three steps
 
-**Files:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/styles/`, `components/ui/`, `components/layout/`, `lib/utils.ts`
+**Files:** `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `components/ui/`, `components/layout/`, `lib/utils.ts`
 
 **Expected output:** a light grey page with the Amaris logo, a charcoal hero button and three step cards.
 
@@ -44,12 +44,13 @@
 **Tasks**
 - Firebase client setup
 - Google sign-in and sign-out in the header
-- Onboarding form: chest, waist, hips, shoulder, sleeve, inseam
+- Mandatory post-login onboarding: name, reusable reference picture, chest, waist, hips, shoulder, sleeve, inseam
+- Upload reference picture through a server-side ImgBB route and save its URL in the user profile
 - Inches and cm toggle, stored in one unit
 - Input validation and an edit profile page
 - Firestore rules so users only access their own data
 
-**Expected output:** a new user signs in, is asked for measurements, and can edit them later.
+**Expected output:** a new user signs in and must complete a non-dismissible registration window with their name, reference picture and measurements before using the app. Existing users with complete profiles go straight to the app.
 
 **Done when:** values survive sign-out, and another account cannot read them.
 
@@ -65,6 +66,8 @@
 **Expected output:** home, shop and product pages with images, prices, sizes and Buy and Try on buttons.
 
 **Done when:** every product opens and displays correctly on your phone.
+
+**Implementation:** eight sample products, shop search and category filters, individual product pages, garment size charts and stock. Buy and Try on are visible but remain disabled until Phases 6 and 5 respectively.
 
 ## Phase 4: Fit verdict
 **Goal:** the feature that makes Amaris different.

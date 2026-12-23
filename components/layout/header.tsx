@@ -17,8 +17,8 @@ export function Header() {
           Amaris
         </Link>
         <nav className="site-nav">
+          <Link href="/shop">Shop</Link>
           <Link href="/#categories">Categories</Link>
-          <Link href="/#products">Products</Link>
           <Link href="/#how">How it works</Link>
         </nav>
         <AuthButton />

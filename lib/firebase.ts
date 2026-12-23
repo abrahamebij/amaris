@@ -9,7 +9,6 @@ const config = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Initialise on demand so prerendering does not need Firebase credentials.
 export function getFirebase() {
   const app = getApps().length ? getApp() : initializeApp(config);
   return { auth: getAuth(app), db: getFirestore(app) };

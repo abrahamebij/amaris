@@ -18,7 +18,7 @@ export function Hero() {
           <Badge>Virtual try-on</Badge>
         </div>
         <div className="row">
-          <a href="#products" className="button button-primary">
+          <a href="/shop" className="button button-primary">
             Browse clothes
           </a>
           <a href="#how" className="button button-secondary">
