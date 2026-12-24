@@ -10,7 +10,6 @@ import { Card } from "@/components/ui/card";
 import {
   formatOfferPrice,
   getBestOffer,
-  getMerchantName,
   getProductImage,
   getOfferPrice,
   type Channel3Product,
@@ -117,7 +116,6 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
                       <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title ?? "Fashion"}</p>
                       <h3 className="product-name">{product.title}</h3>
                       <p className="product-price">{formatOfferPrice(offer)}</p>
-                      <p className="merchant-name">{getMerchantName(offer)}</p>
                       </div>
                   </Card>
                   </Link>

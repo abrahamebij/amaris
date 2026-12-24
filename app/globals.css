@@ -451,6 +451,9 @@
   .desktop-auth {
     @apply block;
   }
+  .mobile-auth {
+    @apply hidden;
+  }
   .product-detail-media {
     @apply grid content-start gap-3;
   }
@@ -476,6 +479,12 @@
     }
     .site-nav a {
       @apply border-b border-line py-3 last:border-0;
+    }
+    .mobile-auth {
+      @apply block border-t border-line py-3;
+    }
+    .mobile-auth button {
+      @apply w-full justify-center;
     }
     .mobile-menu-toggle {
       @apply inline-flex;
@@ -662,7 +671,7 @@
     @apply mb-2 text-sm font-medium text-muted;
   }
   .tryon-loader {
-    @apply relative aspect-3/4 w-full overflow-hidden rounded-3xl bg-ink text-surface;
+    @apply relative aspect-3/4 w-full overflow-hidden rounded-3xl bg-white text-ink;
   }
   .tryon-dots {
     @apply absolute inset-0;
@@ -674,21 +683,30 @@
     background-size: 8px 8px;
     mask-image: linear-gradient(
       135deg,
-      transparent 25%,
+      transparent 20%,
       black 50%,
-      transparent 75%
+      transparent 80%
     );
-    mask-size: 300% 300%;
-    animation: tryon-sweep 2.2s ease-in-out infinite alternate;
+    mask-size: 260% 260%;
+    animation: tryon-multidirectional 3.6s ease-in-out infinite;
   }
 }
 
-@keyframes tryon-sweep {
-  from {
+@keyframes tryon-multidirectional {
+  0% {
     mask-position: 0% 0%;
   }
-  to {
-    mask-position: 100% 100%;
+  25% {
+    mask-position: 100% 15%;
+  }
+  50% {
+    mask-position: 75% 100%;
+  }
+  75% {
+    mask-position: 0% 75%;
+  }
+  100% {
+    mask-position: 0% 0%;
   }
 }
 

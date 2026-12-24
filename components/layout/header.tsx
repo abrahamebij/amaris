@@ -40,6 +40,9 @@ export function Header() {
           <Link href="/profile" onClick={closeMenu}>
             Profile
           </Link>
+          <div className="mobile-auth">
+            <AuthButton />
+          </div>
         </nav>
 
         <div className="site-header-actions">
