@@ -5,24 +5,37 @@ import { FiSearch } from "react-icons/fi";
 import { useSearchStore } from "@/lib/search-store";
 import { useTypewriter } from "@/lib/use-typewriter";
 
-const examples = ["Oversized black hoodie", "White linen shirt", "Wide-leg trousers for work", "Floral summer dress", "Vintage denim jacket"];
-const pills = ["Hoodies", "Linen shirts", "Wide-leg trousers", "Summer dresses", "Denim jackets"];
+const examples = [
+  "Black shirts for men under $100",
+  "Floral midi dress for a wedding guest under $60",
+  "Oversized grey hoodie for men under $50",
+  "Linen wide-leg trousers for work",
+  "Brown leather jacket for men under $150",
+];
+const pills = ["Black shirts for men under $100", "Floral midi dresses under $60", "Men’s oversized hoodies", "Women’s wide-leg trousers"];
 const looks = [
-  { label: "Hoodies", image: "/clothes/1.png" },
-  { label: "Check shirts", image: "/clothes/4.png" },
+  { label: "Men’s hoodies", image: "/clothes/1.png" },
+  { label: "Men’s check shirts", image: "/clothes/4.png" },
   { label: "Knit sweaters", image: "/clothes/3.png" },
-  { label: "Knit polos", image: "/clothes/7.png" },
+  { label: "Men’s knit polos", image: "/clothes/7.png" },
 ];
 
-export function SearchHero({ busy }: { busy: boolean }) {
+type Props = { busy?: boolean; title?: string; onSearched?: () => void };
+
+export function SearchHero({ busy = false, title = "What do you want to wear?", onSearched }: Props) {
   const { input, query, set } = useSearchStore();
   const typed = useTypewriter(examples, !input);
-  const search = (value: string) => set({ input: value, query: value, category: "All" });
+  // "under $100" in the text also sets the price filter.
+  const search = (value: string) => {
+    const limit = value.match(/under \$\s?(\d+)/i)?.[1] ?? "";
+    set({ input: value, query: value, category: "All", minPrice: "", maxPrice: limit });
+    onSearched?.();
+  };
 
   return (
     <>
       <div className="shop-hero">
-        <h1 className="shop-hero-title">What do you want to wear?</h1>
+        <h1 className="shop-hero-title">{title}</h1>
         <form className="shop-search-bar" onSubmit={(event) => { event.preventDefault(); if (input.trim()) search(input.trim()); }}>
           <FiSearch className="shop-search-icon" aria-hidden="true" />
           <input className="shop-search-input" value={input} onChange={(event) => set({ input: event.target.value })} placeholder={typed} aria-label="Search clothing" />
@@ -32,7 +45,7 @@ export function SearchHero({ busy }: { busy: boolean }) {
           {pills.map((pill) => <button key={pill} type="button" className="shop-pill" onClick={() => search(pill)}>{pill}</button>)}
         </div>
       </div>
-      {!query && (
+      {(onSearched || !query) && (
         <div className="product-grid">
           {looks.map((look) => (
             <button key={look.label} type="button" className="look-tile" onClick={() => search(look.label)}>

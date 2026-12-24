@@ -6,9 +6,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { ProductSkeleton } from "@/components/shop/product-skeleton";
+import { bestSize, FitCard } from "@/components/shop/fit-card";
 import { PurchaseActions } from "@/components/shop/purchase-actions";
 import { SizeGuide } from "@/components/shop/size-guide";
 import { garmentType } from "@/lib/size-estimator";
+import { useSizeEstimate } from "@/lib/use-size-estimate";
 import { TryOn } from "@/components/store/try-on";
 import { formatOfferPrice, getBestOffer, getImageUrl, getMerchantName, getOfferCurrency, getOfferPrice, type Channel3Product } from "@/lib/channel3";
 
@@ -24,6 +26,10 @@ export function LiveProduct({ id }: { id: string }) {
   const [size, setSize] = useState("");
   const query = useQuery({ queryKey: ["channel3-product", id], queryFn: () => loadProduct(id), staleTime: 300_000, retry: false });
 
+  const title = query.data ? `${query.data.title} ${query.data.category?.title ?? ""}` : "";
+  const garment = garmentType(title);
+  const { estimate } = useSizeEstimate(garment);
+
   if (query.isPending) return <ProductSkeleton />;
   if (query.isError) return <p className="form-error" role="alert">{query.error.message} <Link href="/shop" className="text-link">Back to search</Link></p>;
 
@@ -33,15 +39,17 @@ export function LiveProduct({ id }: { id: string }) {
   const offer = getBestOffer(product);
   const sizes = product.variants?.options?.find((option) => /size/i.test(option.name))?.values ?? [];
   const price = getOfferPrice(offer);
-  const garment = garmentType(`${product.title} ${product.category?.title ?? ""}`);
+  const selected = size || bestSize(sizes, estimate);
+  const stockLabel = offer?.availability === "OutOfStock" ? "Sold out" : offer?.availability === "InStock" ? "In stock" : "";
   const soldOut = offer?.availability === "OutOfStock";
 
   return (
     <section className="section product-detail">
       <div className="product-detail-grid">
         <div className="product-detail-media">
-          <div className="product-detail-image-wrap">
+          <div className="product-detail-image-wrap overlay-anchor">
             {image ? <Image src={image} alt={product.title} width={900} height={900} unoptimized className="product-detail-image" /> : <div className="product-detail-image image-fallback">Image unavailable</div>}
+            {stockLabel && <span className={soldOut ? "overlay-badge stock-empty" : "overlay-badge"}>{stockLabel}</span>}
           </div>
           {images.length > 1 && (
             <div className="thumb-row">
@@ -54,7 +62,7 @@ export function LiveProduct({ id }: { id: string }) {
           )}
           <PurchaseActions
             id={product.id}
-            size={sizes.length ? size : "One size"}
+            size={sizes.length ? selected : "One size"}
             soldOut={soldOut}
             snapshot={price === null ? null : { name: product.title, image, price, currency: getOfferCurrency(offer) }}
           />
@@ -64,15 +72,7 @@ export function LiveProduct({ id }: { id: string }) {
           <h1 className="product-detail-title">{product.title}</h1>
           <p className="product-detail-price">{formatOfferPrice(offer)}</p>
           {product.description && <p className="product-description">{product.description}</p>}
-          {sizes.length > 0 && (
-            <div className="row" aria-label="Size">
-              {sizes.map(({ label, available }) => (
-                <button key={label} type="button" disabled={available === "OutOfStock"} aria-pressed={size === label} className={size === label ? "filter-chip filter-chip-active" : "filter-chip"} onClick={() => setSize(label)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+          <FitCard garment={garment} sizes={sizes} picked={size} onPick={setSize} />
           {image && <TryOn product={{ id: product.id, name: product.title }} />}
           {offer?.url && (
             <a href={offer.url} target="_blank" rel="noopener noreferrer" className="text-link back-link">
@@ -81,7 +81,7 @@ export function LiveProduct({ id }: { id: string }) {
           )}
         </div>
       </div>
-      {garment && <SizeGuide garment={garment} offered={sizes.map((value) => value.label)} />}
+      {garment && <SizeGuide garment={garment} sizes={sizes} />}
     </section>
   );
 }

@@ -93,3 +93,10 @@
 - New shop search hero with clothing-only suggestions and typewriter placeholder
 - Animated dot loader for try-on and skeleton for product pages
 - Profile page edits name, reference photo and measurements
+
+## Product page and landing revamp
+
+- Channel3 product pages now show availability on the image, auto-select the estimated size and list stock in the size guide
+- Landing page rebuilt around search; old category and sample product sections removed
+- Search text with "under $N" sets the price filter
+- Centered footer

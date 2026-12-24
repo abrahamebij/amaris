@@ -1,11 +1,11 @@
+import Link from "next/link";
+
 export function CallToAction() {
   return (
     <section className="section cta">
-      <h2 className="section-title">Your tailor already measured you.</h2>
-      <p className="cta-text">Put those numbers to work every time you shop.</p>
-      <a href="/shop" className="button button-secondary">
-        Browse clothes
-      </a>
+      <h2 className="section-title">Set your size once.</h2>
+      <p className="cta-text">Shop many stores with one profile.</p>
+      <Link href="/profile" className="button button-secondary">Create your profile</Link>
     </section>
   );
 }

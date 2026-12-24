@@ -1,7 +1,19 @@
+import Link from "next/link";
+import { FaGithub } from "react-icons/fa6";
+
 export function Footer() {
   return (
     <footer className="site-footer">
-      <div className="wrapper">Amaris. See it on you, and know it fits.</div>
+      <div className="wrapper footer-inner">
+        <p>Amaris. Search every store. See it on you.</p>
+        <nav className="footer-links" aria-label="Footer">
+          <Link href="/shop">Shop</Link>
+          <Link href="/profile">Profile</Link>
+          <a href="https://github.com/abrahamebij/amaris" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <FaGithub aria-hidden="true" />
+          </a>
+        </nav>
+      </div>
     </footer>
   );
 }
