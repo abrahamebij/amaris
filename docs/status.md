@@ -1,6 +1,6 @@
 # Amaris: Status
 
-**Current phase:** Phase 6 implementation prepared. Phases 0–5 are marked done; Phase 6 awaits local integration and testing.
+**Current phase:** Phase 3 Channel3 discovery implementation prepared; live API testing is pending a Channel3 key.
 
 ## Phases
 
@@ -9,17 +9,19 @@
 | 0. Setup | Done |
 | 1. Foundation | Done |
 | 2. Accounts and measurements | Done |
-| 3. Store | Done |
-| 4. Fit verdict | Done |
-| 5. Try-on | Done |
-| 6. Cart and polish | Implemented; testing pending |
-| 7. Submission | Not started |
+| 3. Channel3 search and discovery | Implemented; live API testing pending |
+| 4. Fit verdict | Existing implementation; Channel3 product integration pending |
+| 5. Try-on | Existing implementation; Channel3 product integration pending |
+| 6. Product details, saved items and purchase routing | Not started for Channel3 products |
+| 7. Test payment integration | Not started |
+| 8. End-to-end verification | Not started |
 
 ## Built
 
 - Landing page with hero, categories and featured products
-- Shop page with category filters and search
-- Eight hardcoded products with size charts and stock per size
+- Channel3-powered multi-retailer fashion search on `/shop`
+- Search suggestions, price filters, category filters, price sorting and pagination
+- Legacy sample products remain in the codebase for the existing product detail/fit/try-on flows
 - Google sign-in and sign-out
 - Onboarding with name, reference picture and measurements
 - Reference picture upload through ImgBB, converted to JPEG
@@ -36,7 +38,8 @@
 
 ## Known limits
 
-- Catalogue, stock and size charts are sample data
+- Channel3 live search has not been tested without a configured API key
+- Channel3 product detail, variants, sizing, saved products and Clothsy integration are not connected yet
 - Fit allowances are estimates, to be refined later
 - Try-on cooldown is per server instance, so it is not a hard spending cap
 - Checkout is a mock flow only; no real payments, fulfilment or inventory backend
@@ -48,13 +51,14 @@
 2. Phase 2 authentication, onboarding and measurement profiles
 3. Reference picture uploads moved to ImgBB
 4. Account status moved to the navbar
-5. Phase 3 catalogue, shop filters, product pages, size charts and stock
+5. Legacy sample catalogue, shop filters, product pages and stock
 6. Phase 4 fit verdict
 7. Phase 5 virtual try-on
 8. UI fixes: stock badge, inline consent checkbox, AI info tooltip, less text
+9. Phase 3 Channel3 fashion search route, response adapter, filters, sorting and pagination
 
 
-## Phase 6 implementation (2026-12-23)
+## Legacy cart implementation (2026-12-23)
 
 - Added a persistent Zustand cart using browser local storage.
 - Added cart navigation with an item count.

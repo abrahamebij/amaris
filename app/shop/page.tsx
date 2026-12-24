@@ -3,7 +3,7 @@ import { ShopCatalogue } from "@/components/store/shop-catalogue";
 
 export const metadata: Metadata = {
   title: "Shop | Amaris",
-  description: "Browse the Amaris clothing catalogue.",
+  description: "Search fashion across multiple retailers with Amaris.",
 };
 
 type ShopPageProps = {
@@ -17,8 +17,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <>
       <section className="page-heading">
-        <p className="eyebrow">THE AMARIS EDIT</p>
-        <h1 className="section-title">Find your next favourite.</h1>
+        <p className="eyebrow">THE AMARIS DISCOVERY EDIT</p>
+        <h1 className="section-title">Find it across stores.</h1>
         <p className="section-text">
           Explore the collection and open a piece to see its size chart and
           availability.

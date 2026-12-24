@@ -488,3 +488,79 @@
     }
   }
 }
+
+/* Phase 3: Channel3 fashion discovery */
+@layer components {
+  .discovery-search {
+    @apply rounded-2xl border border-line bg-surface p-5 sm:p-7;
+  }
+  .discovery-search-label {
+    @apply mb-3 block text-lg font-semibold;
+  }
+  .discovery-search-row {
+    @apply flex flex-col gap-2 sm:flex-row;
+  }
+  .discovery-search-input {
+    @apply min-h-14 flex-1 px-4 text-base sm:text-lg;
+  }
+  .discovery-search-button {
+    @apply min-h-14 sm:min-w-32;
+  }
+  .search-suggestions {
+    @apply mt-4 flex flex-wrap gap-2;
+  }
+  .suggestion-chip {
+    @apply cursor-pointer rounded-full border border-line bg-canvas px-3 py-2 text-xs text-muted transition-colors hover:border-ink hover:text-ink;
+  }
+  .discovery-empty-state {
+    @apply mt-8 grid gap-2;
+  }
+  .shop-results-heading {
+    @apply mt-10 flex flex-wrap items-end justify-between gap-3;
+  }
+  .discovery-filters {
+    @apply mt-5 grid grid-cols-2 items-end gap-3 sm:grid-cols-3 lg:grid-cols-[10rem_10rem_12rem_1fr];
+  }
+  .discovery-filters .field {
+    @apply min-w-0;
+  }
+  .discovery-filters .shop-count {
+    @apply pb-3;
+  }
+  .search-state {
+    @apply mt-8 flex items-center gap-3 text-sm text-muted;
+  }
+  .search-spinner {
+    @apply size-5 animate-spin rounded-full border-2 border-line border-t-ink;
+  }
+  .discovery-product {
+    @apply min-w-0;
+  }
+  .discovery-product .clothing-image {
+    @apply object-contain;
+  }
+  .image-fallback {
+    @apply flex items-center justify-center text-sm text-muted;
+  }
+  .merchant-name,
+  .retailer-unavailable {
+    @apply mt-1 block truncate text-xs text-muted;
+  }
+  .retailer-link {
+    @apply mt-3 w-full no-underline;
+  }
+}
+@layer components {
+  .load-more-wrap {
+    @apply mt-8 flex justify-center;
+  }
+}
+@layer components {
+  .discovery-search-input::placeholder {
+    animation: placeholder-fade 2.8s ease-in-out infinite;
+  }
+  @keyframes placeholder-fade {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+}
