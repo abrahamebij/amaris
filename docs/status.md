@@ -1,6 +1,6 @@
 # Amaris: Status
 
-**Current phase:** Phase 3 search and Channel3 product pages with demo purchase implemented; live testing pending.
+**Current phase:** UI refinement and end-to-end verification before payment integration. Channel3 search, product pages, try-on gallery and demo purchase are implemented; live testing remains pending.
 
 ## Phases
 
@@ -12,7 +12,7 @@
 | 3. Channel3 search and discovery | Implemented; live API testing pending |
 | 4. Fit verdict | Existing implementation; Channel3 product integration pending |
 | 5. Try-on | Connected to Channel3 products; testing pending |
-| 6. Product details, saved items and purchase routing | Details and demo purchase built; saved items not started |
+| 6. Product details, saved items and purchase routing | Product details, demo purchase and Firestore try-on gallery implemented; UI refinements in progress |
 | 7. Test payment integration | Not started; demo checkout only |
 | 8. End-to-end verification | Not started |
 
@@ -28,6 +28,9 @@
 - Profile saved in Firestore, with measurement editing
 - Fit verdict with best size and tight or loose areas
 - Virtual try-on with Clothsy, with consent and saved results
+- Persistent per-user try-on gallery in Firestore, with product IDs and image URLs
+- Gallery downloads and product-detail return links
+- Reference-image upload on selection through ImgBB
 
 ## Awaiting test
 
@@ -100,3 +103,17 @@
 - Landing page rebuilt around search; old category and sample product sections removed
 - Search text with "under $N" sets the price filter
 - Centered footer
+
+
+## Latest UI refinement (2026-12-24)
+
+- Removed “How it works” from the navbar and added Home as the first navigation item.
+- Gallery cards now stack Download and See more actions on mobile.
+- Gallery downloads show a disabled “Downloading” state with a spinner while active.
+- Added per-image gallery deletion; Firestore rules must allow owners to delete documents in `users/{uid}/tryonGallery/{itemId}`.
+- Added a small global hover brightness change and colour transitions for buttons and button links.
+- Added subtle hover colours and colour transitions to shared buttons and shop suggestion chips.
+- Shop hero heading is smaller on narrow screens to avoid colliding with the search field; search controls can wrap cleanly.
+- Shop suggestions use a two-column grid on mobile, limiting the four suggestions to two rows.
+
+**Testing status:** Patch generated against the latest supplied project archive. Runtime/build and deployed Firestore-rule checks have not been run.

@@ -1,6 +1,8 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   getDocs,
   orderBy,
   query,
@@ -68,4 +70,9 @@ export async function downloadTryOnImage(imageUrl: string, filename: string) {
   anchor.click();
   anchor.remove();
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+export async function deleteTryOnImage(uid: string, itemId: string) {
+  const { db } = getFirebase();
+  await deleteDoc(doc(db, "users", uid, "tryonGallery", itemId));
 }

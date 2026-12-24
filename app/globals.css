@@ -19,16 +19,24 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;
   }
+  button,
+  a.button {
+    @apply transition-colors duration-200;
+  }
+  button:not(:disabled):hover,
+  a.button:hover {
+    filter: brightness(0.94);
+  }
 }
 @layer components {
   .button {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .button-primary {
-    @apply bg-ink text-surface;
+    @apply bg-ink text-surface hover:bg-neutral-800;
   }
   .button-secondary {
-    @apply bg-fill text-ink;
+    @apply bg-fill text-ink hover:bg-neutral-300;
   }
   .input {
     @apply min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base;
@@ -437,7 +445,7 @@
     transform: translateX(-50%);
   }
   .site-nav a {
-    @apply transition-colors hover:text-ink;
+    @apply transition-colors duration-200 hover:text-ink;
   }
   .site-header-actions {
     @apply flex items-center gap-4;
@@ -632,7 +640,7 @@
     @apply mt-6 grid justify-items-center gap-5 rounded-2xl bg-ink px-4 py-12 text-center text-surface md:py-20;
   }
   .shop-hero-title {
-    @apply max-w-xl text-4xl leading-tight font-bold md:text-6xl;
+    @apply max-w-xl text-3xl leading-tight font-bold sm:text-4xl md:text-6xl;
   }
   .shop-search-bar {
     @apply flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-surface p-2 text-ink;
@@ -647,10 +655,16 @@
     @apply outline-2 outline-offset-2 outline-surface;
   }
   .shop-pills {
-    @apply flex flex-wrap justify-center gap-2;
+    @apply grid w-full max-w-2xl grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center;
   }
   .shop-pill {
-    @apply cursor-pointer rounded-full border border-muted px-4 py-1.5 text-sm hover:bg-surface hover:text-ink;
+    @apply min-w-0 cursor-pointer rounded-full border border-muted px-3 py-2 text-xs leading-snug transition-colors duration-200 hover:bg-surface hover:text-ink sm:px-4 sm:py-1.5 sm:text-sm;
+  }
+  .gallery-card-actions {
+    @apply flex flex-col gap-2 p-3 sm:flex-row;
+  }
+  .gallery-card-actions > * {
+    @apply w-full min-w-0 sm:flex-1;
   }
 
   .look-tile {
@@ -779,6 +793,24 @@
   }
   .landing-look-bottom {
     @apply bottom-[3%] right-[13%] z-30 h-[43%] w-[47%] rotate-[-3deg];
+  }
+}
+
+@media (max-width: 639px) {
+  .shop-hero {
+    @apply gap-4 px-4 py-9;
+  }
+  .shop-hero-title {
+    @apply max-w-[18rem] text-3xl leading-tight;
+  }
+  .shop-search-bar {
+    @apply flex-wrap;
+  }
+  .shop-search-input {
+    @apply basis-[calc(100%-3rem)] text-sm;
+  }
+  .shop-search-bar .button {
+    @apply w-full;
   }
 }
 

@@ -3,11 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FiDownload } from "react-icons/fi";
+import { FiDownload, FiLoader, FiTrash2 } from "react-icons/fi";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { products } from "@/lib/products";
 import {
+  deleteTryOnImage,
   downloadTryOnImage,
   loadTryOnGallery,
   type TryOnGalleryItem,
@@ -18,6 +19,8 @@ export default function GalleryPage() {
   const [items, setItems] = useState<TryOnGalleryItem[]>([]);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -37,10 +40,29 @@ export default function GalleryPage() {
   }, [user]);
 
   async function download(item: TryOnGalleryItem) {
+    if (downloadingId || !user) return;
+    setError("");
+    setDownloadingId(item.id);
     try {
       await downloadTryOnImage(item.imageUrl, `amaris-try-on-${item.productId}.jpg`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Download failed.");
+    } finally {
+      setDownloadingId(null);
+    }
+  }
+
+  async function remove(item: TryOnGalleryItem) {
+    if (!user || deletingId) return;
+    setError("");
+    setDeletingId(item.id);
+    try {
+      await deleteTryOnImage(user.uid, item.id);
+      setItems((current) => current.filter((saved) => saved.id !== item.id));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not delete this image.");
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -69,9 +91,23 @@ export default function GalleryPage() {
             const detailsHref = localProduct ? `/product/${encodeURIComponent(item.productId)}` : `/shop/${encodeURIComponent(item.productId)}`;
             return (
               <article className="overflow-hidden rounded-xl border border-line bg-surface" key={item.id}>
-                <Image src={item.imageUrl} alt="Saved AI try-on" width={600} height={800} unoptimized className="aspect-[3/4] w-full bg-fill object-cover" />
-                <div className="flex flex-wrap gap-2 p-3 [&_.button]:min-h-9 [&_.button]:flex-1 [&_.button]:px-3 [&_.button]:text-xs">
-                  <Button variant="secondary" onClick={() => download(item)}><FiDownload aria-hidden="true" /> Download</Button>
+                <div className="overlay-anchor">
+                  <Image src={item.imageUrl} alt="Saved AI try-on" width={600} height={800} unoptimized className="aspect-[3/4] w-full bg-fill object-cover" />
+                  <button
+                    type="button"
+                    className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-danger text-white shadow-sm transition-colors hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    aria-label="Delete saved try-on"
+                    title="Delete image"
+                    disabled={deletingId !== null}
+                    onClick={() => remove(item)}
+                  >
+                    {deletingId === item.id ? <FiLoader className="animate-spin" aria-hidden="true" /> : <FiTrash2 aria-hidden="true" />}
+                  </button>
+                </div>
+                <div className="gallery-card-actions">
+                  <Button variant="secondary" disabled={downloadingId !== null} onClick={() => download(item)}>
+                    {downloadingId === item.id ? <><FiLoader className="animate-spin" aria-hidden="true" /> Downloading</> : <><FiDownload aria-hidden="true" /> Download</>}
+                  </Button>
                   <Link className="button button-primary" href={detailsHref}>See more</Link>
                 </div>
               </article>

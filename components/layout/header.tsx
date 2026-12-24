@@ -31,11 +31,11 @@ export function Header() {
           className={`site-nav${menuOpen ? " site-nav-open" : ""}`}
           aria-label="Main navigation"
         >
+          <Link href="/" onClick={closeMenu}>
+            Home
+          </Link>
           <Link href="/shop" onClick={closeMenu}>
             Shop
-          </Link>
-          <Link href="/#how" onClick={closeMenu}>
-            How it works
           </Link>
           <Link href="/gallery" onClick={closeMenu}>
             Gallery
