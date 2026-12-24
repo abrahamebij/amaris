@@ -2,7 +2,7 @@ import { FiInfo } from "react-icons/fi";
 
 export function AiInfo() {
   return (
-    <span className="ai-info">
+    <span className="ai-info right-auto left-3">
       <button
         type="button"
         className="ai-chip"

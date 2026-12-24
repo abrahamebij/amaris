@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveProfile } from "@/lib/measurement-store";
+import { saveProfile, uploadReferenceImage } from "@/lib/measurement-store";
 import {
   fields,
   parseForm,
@@ -21,32 +21,49 @@ export function OnboardingForm({
   const [name, setName] = useState(initialName);
   const [unit, setUnit] = useState<Unit>("in");
   const [values, setValues] = useState<FormValues>({});
-  const [image, setImage] = useState<File | null>(null);
+  const [referenceImageUrl, setReferenceImageUrl] = useState("");
   const [preview, setPreview] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const uploadAttempt = useRef(0);
 
-  function chooseImage(file?: File) {
+  async function chooseImage(file?: File) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      return setError("Choose an image file.");
+      setError("Choose an image file.");
+      return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
-      return setError("Choose an image smaller than 8 MB.");
+      setError("Choose an image smaller than 8 MB.");
+      return;
     }
 
-    setImage(file);
+    const attempt = ++uploadAttempt.current;
     setPreview(URL.createObjectURL(file));
+    setReferenceImageUrl("");
+    setUploadingImage(true);
     setError("");
+    try {
+      const uploadedUrl = await uploadReferenceImage(file);
+      if (uploadAttempt.current === attempt) setReferenceImageUrl(uploadedUrl);
+    } catch (cause) {
+      if (uploadAttempt.current === attempt) {
+        setError(cause instanceof Error ? cause.message : "Reference picture upload failed.");
+      }
+    } finally {
+      if (uploadAttempt.current === attempt) setUploadingImage(false);
+    }
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!name.trim()) return setError("Enter your name.");
-    if (!image) return setError("Upload your reference picture.");
+    if (uploadingImage) return setError("Wait for your reference picture to finish uploading.");
+    if (!referenceImageUrl) return setError("Upload your reference picture.");
 
     const parsed = parseForm(values, unit);
 
@@ -62,7 +79,7 @@ export function OnboardingForm({
         name: name.trim(),
         measurements: parsed.data,
         unit,
-        referenceImage: image,
+        referenceImageUrl,
       });
 
       window.location.reload();
@@ -106,11 +123,18 @@ export function OnboardingForm({
           <Input
             type="file"
             accept="image/*"
-            onChange={(event) => chooseImage(event.target.files?.[0])}
-            required={!image}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              void chooseImage(file);
+            }}
+            required={!referenceImageUrl}
+            disabled={uploadingImage}
           />
         </label>
 
+        {uploadingImage && <p className="section-text" role="status">Uploading reference picture…</p>}
+        {referenceImageUrl && <p className="form-success">Reference picture uploaded.</p>}
         {preview && (
           <img
             className="reference-preview"
@@ -165,7 +189,7 @@ export function OnboardingForm({
           </p>
         )}
 
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving || uploadingImage || !referenceImageUrl}>
           {saving ? "Creating your profile…" : "Complete registration"}
         </Button>
       </form>

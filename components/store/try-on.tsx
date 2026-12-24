@@ -3,12 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { FiDownload } from "react-icons/fi";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AiInfo } from "@/components/store/ai-info";
 import { TryOnLoader } from "@/components/store/tryon-loader";
 import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
 import { runTryOn, savedResult } from "@/lib/tryon-client";
+import { downloadTryOnImage, saveTryOnImage } from "@/lib/tryon-gallery";
 import type { Product } from "@/lib/products";
 
 export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
@@ -16,9 +18,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ uid: string; url: string } | null>(
-    null,
-  );
+  const [result, setResult] = useState<{ uid: string; url: string } | null>(null);
 
   async function handleClick() {
     if (!user) return void signIn();
@@ -29,18 +29,34 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
       if (!photoUrl)
         throw new Error("Add a reference picture on your profile first.");
       const key = `tryon:${user.uid}:${product.id}:${photoUrl}`;
-      const url =
-        savedResult(key) ?? (await runTryOn(user, product.id, photoUrl, key));
+      const cached = savedResult(key);
+      const url = cached ?? (await runTryOn(user, product.id, photoUrl, key));
       setResult({ uid: user.uid, url });
+      try {
+        await saveTryOnImage(user.uid, product.id, url);
+      } catch (saveError) {
+        console.error("Try-on gallery save failed", saveError);
+        setError("Your try-on is ready, but it couldn’t be saved to your gallery. Please try again later.");
+      }
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Try-on failed.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
+  }
+
+  async function handleDownload() {
+    if (!result) return;
+    try {
+      await downloadTryOnImage(result.url, `amaris-try-on-${product.id}.jpg`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Download failed.");
+    }
   }
 
   return (
     <div className="flex-1 self-end flex flex-col gap-2 mt-4">
-      {user && (
+      {!busy && !result && user && (
         <label className="consent">
           <input
             type="checkbox"
@@ -50,20 +66,21 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
           I’m 18 or older, this photo is of me, and Clothsy AI may process it.
         </label>
       )}
-      <Button
-        disabled={loading || busy || (!!user && !consent)}
-        onClick={handleClick}
-        className="w-full"
-      >
-        {user ? "Try on" : "Sign in to try on"}
-      </Button>
+      {!busy && !result && (
+        <Button
+          disabled={loading || (!!user && !consent)}
+          onClick={handleClick}
+          className="w-full"
+        >
+          {user ? "Try on" : "Sign in to try on"}
+        </Button>
+      )}
       {busy && <TryOnLoader />}
       {error && (
         <p className="form-error" role="alert">
-          {error}{" "}
-          <Link href="/profile" className="text-link">
-            Profile
-          </Link>
+          {error} {error.includes("reference picture") && (
+            <Link href="/profile" className="text-link">Profile</Link>
+          )}
         </p>
       )}
       {result && result.uid === user?.uid && (
@@ -76,6 +93,14 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
             unoptimized
             className="tryon-image"
           />
+          <button
+            type="button"
+            className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm"
+            aria-label="Download try-on image"
+            onClick={handleDownload}
+          >
+            <FiDownload aria-hidden="true" />
+          </button>
           <AiInfo />
         </div>
       )}

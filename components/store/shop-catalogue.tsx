@@ -101,8 +101,8 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
           </div>
 
           {search.isFetching && <div className="search-state"><span className="search-spinner" />Finding pieces across stores…</div>}
-          {search.isError && <Card className="empty-products"><h2 className="product-name">Search unavailable</h2><p className="section-text">{search.error.message}</p><button className="button button-secondary mt-4" type="button" onClick={() => void search.refetch()}>Try again</button></Card>}
-          {search.isSuccess && products.length === 0 && <Card className="empty-products"><h2 className="product-name">No pieces found</h2><p className="section-text">Try a broader search or adjust your price range.</p></Card>}
+          {search.isError && <Card className="empty-products empty-state"><h2 className="product-name">Search unavailable</h2><p className="section-text">{search.error.message}</p><button className="button button-secondary mt-4" type="button" onClick={() => void search.refetch()}>Try again</button></Card>}
+          {search.isSuccess && products.length === 0 && <Card className="empty-products empty-state"><h2 className="product-name">No pieces found</h2><p className="section-text">Try a broader search or adjust your price range.</p></Card>}
           {products.length > 0 && (
             <div className="product-grid">
               {products.map((product: Channel3Product) => {

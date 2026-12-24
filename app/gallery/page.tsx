@@ -1,0 +1,84 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { FiDownload } from "react-icons/fi";
+import { useAuth } from "@/components/auth/auth-provider";
+import { Button } from "@/components/ui/button";
+import { products } from "@/lib/products";
+import {
+  downloadTryOnImage,
+  loadTryOnGallery,
+  type TryOnGalleryItem,
+} from "@/lib/tryon-gallery";
+
+export default function GalleryPage() {
+  const { user, loading, signIn } = useAuth();
+  const [items, setItems] = useState<TryOnGalleryItem[]>([]);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!user) {
+      setItems([]);
+      setBusy(false);
+      return;
+    }
+    let active = true;
+    setBusy(true);
+    loadTryOnGallery(user.uid)
+      .then((result) => active && setItems(result))
+      .catch(() => active && setError("Your gallery couldn’t be loaded. Please refresh and try again."))
+      .finally(() => active && setBusy(false));
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  async function download(item: TryOnGalleryItem) {
+    try {
+      await downloadTryOnImage(item.imageUrl, `amaris-try-on-${item.productId}.jpg`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Download failed.");
+    }
+  }
+
+  if (loading || busy) return <section className="section"><p className="section-text">Loading your gallery…</p></section>;
+  if (!user) {
+    return (
+      <section className="section empty-state">
+        <h1 className="section-title">Your gallery</h1>
+        <p className="section-text">Sign in to see your saved try-on images.</p>
+        <Button onClick={() => signIn()}>Sign in with Google</Button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="section">
+      <h1 className="section-title">Your gallery</h1>
+      <p className="section-text">Your saved looks, all in one place.</p>
+      {error && <p className="form-error mt-4" role="alert">{error}</p>}
+      {items.length === 0 ? (
+        <div className="empty-products empty-state"><p className="section-text">Your gallery is empty. Try on a product to save your first look.</p><Link className="text-link" href="/shop">Explore the shop</Link></div>
+      ) : (
+        <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+          {items.map((item) => {
+            const localProduct = products.some((product) => product.id === item.productId);
+            const detailsHref = localProduct ? `/product/${encodeURIComponent(item.productId)}` : `/shop/${encodeURIComponent(item.productId)}`;
+            return (
+              <article className="overflow-hidden rounded-xl border border-line bg-surface" key={item.id}>
+                <Image src={item.imageUrl} alt="Saved AI try-on" width={600} height={800} unoptimized className="aspect-[3/4] w-full bg-fill object-cover" />
+                <div className="flex flex-wrap gap-2 p-3 [&_.button]:min-h-9 [&_.button]:flex-1 [&_.button]:px-3 [&_.button]:text-xs">
+                  <Button variant="secondary" onClick={() => download(item)}><FiDownload aria-hidden="true" /> Download</Button>
+                  <Link className="button button-primary" href={detailsHref}>See more</Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

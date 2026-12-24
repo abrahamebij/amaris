@@ -10,16 +10,14 @@ export type Profile = {
   unit: Unit;
 };
 
-type ProfileInput = Partial<Pick<Profile, "name" | "measurements" | "unit">> & {
-  referenceImage?: File;
-};
+type ProfileInput = Partial<Pick<Profile, "name" | "measurements" | "unit" | "referenceImageUrl">>;
 
 export async function loadProfile(uid: string) {
   const snapshot = await getDoc(doc(getFirebase().db, "users", uid));
   return snapshot.exists() ? (snapshot.data() as Profile) : null;
 }
 
-async function uploadReferenceImage(image: File) {
+export async function uploadReferenceImage(image: File) {
   const user = getFirebase().auth.currentUser;
   if (!user)
     throw new Error("You must be signed in to upload a reference picture.");
@@ -39,12 +37,10 @@ async function uploadReferenceImage(image: File) {
 }
 
 export async function saveProfile(uid: string, profile: ProfileInput) {
-  const { referenceImage, ...data } = profile;
   const { db } = getFirebase();
   const existing = await loadProfile(uid);
-  let referenceImageUrl = existing?.referenceImageUrl ?? "";
-  if (referenceImage)
-    referenceImageUrl = await uploadReferenceImage(referenceImage);
+  const referenceImageUrl = profile.referenceImageUrl ?? existing?.referenceImageUrl ?? "";
+  const data = profile;
 
   await setDoc(
     doc(db, "users", uid),

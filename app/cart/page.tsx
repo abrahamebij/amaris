@@ -33,7 +33,7 @@ export default function CartPage() {
   const validItems = items.filter((item) => resolveItem(item));
   if (!validItems.length) {
     return (
-      <section className="page-heading">
+      <section className="page-heading empty-state">
         <p className="eyebrow">YOUR BAG</p>
         <h1 className="section-title">Your cart is empty</h1>
         <p className="section-text">

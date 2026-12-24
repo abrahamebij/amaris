@@ -37,6 +37,9 @@ export function Header() {
           <Link href="/#how" onClick={closeMenu}>
             How it works
           </Link>
+          <Link href="/gallery" onClick={closeMenu}>
+            Gallery
+          </Link>
           <Link href="/profile" onClick={closeMenu}>
             Profile
           </Link>
