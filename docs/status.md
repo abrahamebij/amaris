@@ -117,3 +117,13 @@
 - Shop suggestions use a two-column grid on mobile, limiting the four suggestions to two rows.
 
 **Testing status:** Patch generated against the latest supplied project archive. Runtime/build and deployed Firestore-rule checks have not been run.
+
+
+## Try-on loader refinement
+
+- Removed the bouncing-ball wrapper and circular mask from the try-on loader.
+- Expanded the charcoal dot animation across the full-width rectangular loader on a white background.
+- Increased dot density to a 2.8px grid and layered two faster counter-moving spiral arms with ripples.
+- Kept the existing reduced-motion handling and loading label.
+
+**Testing status:** Patch generated against the latest supplied project archive; application and whitespace checks completed. Browser rendering and production build remain to be tested.

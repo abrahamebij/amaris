@@ -3,18 +3,20 @@
 import { useEffect, useRef } from "react";
 import styles from "./tryon-loader.module.css";
 
-const SIZE = 340;
-const GAP = 3.6;
+const WIDTH = 1200;
+const HEIGHT = 360;
+const GAP = 2.8;
 
 const smooth = (a: number, b: number, value: number) => {
   const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-// Soft circular mask keeps the moving dot field contained inside the ball.
+// A subtle rectangular fade keeps the full-width dot field soft at its edges.
 function edge(x: number, y: number) {
-  const distance = Math.hypot(x - SIZE / 2, y - SIZE / 2);
-  return 1 - smooth(SIZE * 0.39, SIZE * 0.49, distance);
+  const horizontal = 1 - smooth(0, 34, Math.min(x, WIDTH - x));
+  const vertical = 1 - smooth(0, 28, Math.min(y, HEIGHT - y));
+  return Math.max(0.18, 1 - Math.max(horizontal, vertical) * 0.72);
 }
 
 type Dot = { x: number; y: number; radius: number; angle: number; distance: number; opacity: number };
@@ -28,17 +30,16 @@ export function TryOnLoader() {
     if (!canvas || !context) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = SIZE * dpr;
-    canvas.height = SIZE * dpr;
+    canvas.width = WIDTH * dpr;
+    canvas.height = HEIGHT * dpr;
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const dots: Dot[] = [];
-    for (let y = 5; y < SIZE; y += GAP) {
-      for (let x = 5; x < SIZE; x += GAP) {
+    for (let y = 2; y < HEIGHT; y += GAP) {
+      for (let x = 2; x < WIDTH; x += GAP) {
         const opacity = edge(x, y);
-        if (opacity < 0.025) continue;
-        const dx = x - SIZE / 2;
-        const dy = y - SIZE / 2;
+        const dx = x - WIDTH / 2;
+        const dy = (y - HEIGHT / 2) * 1.65;
         dots.push({
           x,
           y,
@@ -55,21 +56,22 @@ export function TryOnLoader() {
 
     const draw = (milliseconds: number) => {
       const time = milliseconds / 1000;
-      context.clearRect(0, 0, SIZE, SIZE);
+      context.clearRect(0, 0, WIDTH, HEIGHT);
 
       for (const dot of dots) {
-        // Faster rotating spiral arms, layered with outward-moving ripples.
-        const swirl = Math.sin(2.4 * dot.angle + dot.radius * 0.042 - time * 4.1);
-        const ripple = Math.sin(dot.radius * 0.085 - time * 5.0 + Math.sin(dot.angle * 3 + time * 1.5));
-        const focus = Math.exp(-(dot.radius * dot.radius) / (2 * 112 * 112));
-        const core = Math.exp(-(dot.radius * dot.radius) / 2600) * (0.42 + 0.24 * Math.sin(time * 4.2));
-        const wave = smooth(-0.55, 1.45, swirl + 0.82 * ripple);
-        const intensity = Math.min(1, focus * (wave * 1.2 + core)) * dot.opacity;
+        // Two fast interleaving spiral arms span the complete rectangular field.
+        const swirlA = Math.sin(2.15 * dot.angle + dot.radius * 0.026 - time * 5.8);
+        const swirlB = Math.sin(-1.75 * dot.angle + dot.radius * 0.034 + time * 4.6);
+        const ripple = Math.sin(dot.radius * 0.062 - time * 6.2 + Math.sin(dot.angle * 4 + time * 2));
+        const focus = 0.62 + 0.38 * Math.exp(-(dot.radius * dot.radius) / (2 * 470 * 470));
+        const core = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(time * 4.8 - dot.radius * 0.012));
+        const wave = smooth(-0.72, 1.65, swirlA * 0.72 + swirlB * 0.62 + ripple * 0.72);
+        const intensity = Math.min(1, (wave * 0.9 + core) * focus) * dot.opacity;
         if (intensity < 0.035) continue;
 
         context.fillStyle = `rgba(26, 26, 28, ${Math.min(1, intensity * 1.35)})`;
         context.beginPath();
-        context.arc(dot.x, dot.y, 0.65 + 1.35 * intensity, 0, Math.PI * 2);
+        context.arc(dot.x, dot.y, 0.55 + 0.95 * intensity, 0, Math.PI * 2);
         context.fill();
       }
 
@@ -84,9 +86,7 @@ export function TryOnLoader() {
     <div role="status" aria-live="polite" className="w-full min-w-0">
       <p className={styles.loaderLabel}>Creating your try-on</p>
       <div className={styles.loader} aria-hidden="true">
-        <div className={styles.ball}>
-          <canvas ref={canvasRef} className={styles.dotsCanvas} />
-        </div>
+        <canvas ref={canvasRef} className={styles.dotsCanvas} />
       </div>
     </div>
   );

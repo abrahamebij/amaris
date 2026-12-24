@@ -7,44 +7,18 @@
 
 .loader {
   position: relative;
-  display: flex;
   width: 100%;
-  min-height: 360px;
-  align-items: center;
-  justify-content: center;
+  height: clamp(260px, 42vw, 380px);
   overflow: hidden;
   border: 1px solid var(--color-line, #dedede);
   border-radius: 1.5rem;
   background: #fff;
 }
 
-.ball {
-  position: relative;
-  display: block;
-  width: min(15rem, 72vw);
-  aspect-ratio: 1;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: #fff;
-  box-shadow: inset 0 0 0 1px rgb(26 26 28 / 5%);
-  animation: ballBounce 3.1s ease-in-out infinite;
-}
-
 .dotsCanvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-}
-
-@keyframes ballBounce {
-  0%, 100% { transform: translate(-22%, -12%); }
-  18% { transform: translate(20%, -30%); }
-  38% { transform: translate(28%, 18%); }
-  58% { transform: translate(-12%, 28%); }
-  78% { transform: translate(-30%, 2%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ball { animation: none; }
 }
