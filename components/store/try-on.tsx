@@ -91,7 +91,8 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
             width={900}
             height={1350}
             unoptimized
-            className="tryon-image"
+            className="tryon-image tryon-reveal"
+            onLoad={(event) => event.currentTarget.classList.add("is-loaded")}
           />
           <button
             type="button"

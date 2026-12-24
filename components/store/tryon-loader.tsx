@@ -3,23 +3,29 @@
 import { useEffect, useRef } from "react";
 import styles from "./tryon-loader.module.css";
 
-const WIDTH = 1200;
-const HEIGHT = 360;
-const GAP = 2.8;
+const GAP = 6;
+const LEVELS = 8;
 
 const smooth = (a: number, b: number, value: number) => {
   const t = Math.max(0, Math.min(1, (value - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
 
-// A subtle rectangular fade keeps the full-width dot field soft at its edges.
-function edge(x: number, y: number) {
-  const horizontal = 1 - smooth(0, 34, Math.min(x, WIDTH - x));
-  const vertical = 1 - smooth(0, 28, Math.min(y, HEIGHT - y));
-  return Math.max(0.18, 1 - Math.max(horizontal, vertical) * 0.72);
-}
+type Dot = { x: number; y: number; angle: number; radius: number; opacity: number };
 
-type Dot = { x: number; y: number; radius: number; angle: number; distance: number; opacity: number };
+// Dots are laid out in real CSS pixels, so they stay round at any size.
+function layout(width: number, height: number) {
+  const dots: Dot[] = [];
+  for (let y = GAP / 2; y < height; y += GAP) {
+    for (let x = GAP / 2; x < width; x += GAP) {
+      const dx = x - width / 2;
+      const dy = y - height / 2;
+      const fade = smooth(0, 30, Math.min(x, width - x, y, height - y));
+      dots.push({ x, y, angle: Math.atan2(dy, dx), radius: Math.hypot(dx, dy), opacity: 0.3 + 0.7 * fade });
+    }
+  }
+  return dots;
+}
 
 export function TryOnLoader() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,57 +35,52 @@ export function TryOnLoader() {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = WIDTH * dpr;
-    canvas.height = HEIGHT * dpr;
-    context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const dots: Dot[] = [];
-    for (let y = 2; y < HEIGHT; y += GAP) {
-      for (let x = 2; x < WIDTH; x += GAP) {
-        const opacity = edge(x, y);
-        const dx = x - WIDTH / 2;
-        const dy = (y - HEIGHT / 2) * 1.65;
-        dots.push({
-          x,
-          y,
-          radius: Math.hypot(dx, dy),
-          angle: Math.atan2(dy, dx),
-          distance: Math.hypot(dx, dy),
-          opacity,
-        });
-      }
-    }
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let dots: Dot[] = [];
+    let width = 0;
+    let height = 0;
     let frame = 0;
 
     const draw = (milliseconds: number) => {
       const time = milliseconds / 1000;
-      context.clearRect(0, 0, WIDTH, HEIGHT);
-
+      // One path per shade: 8 fills per frame instead of one per dot.
+      const paths = Array.from({ length: LEVELS }, () => new Path2D());
       for (const dot of dots) {
-        // Two fast interleaving spiral arms span the complete rectangular field.
-        const swirlA = Math.sin(2.15 * dot.angle + dot.radius * 0.026 - time * 5.8);
-        const swirlB = Math.sin(-1.75 * dot.angle + dot.radius * 0.034 + time * 4.6);
-        const ripple = Math.sin(dot.radius * 0.062 - time * 6.2 + Math.sin(dot.angle * 4 + time * 2));
-        const focus = 0.62 + 0.38 * Math.exp(-(dot.radius * dot.radius) / (2 * 470 * 470));
-        const core = 0.18 + 0.16 * (0.5 + 0.5 * Math.sin(time * 4.8 - dot.radius * 0.012));
-        const wave = smooth(-0.72, 1.65, swirlA * 0.72 + swirlB * 0.62 + ripple * 0.72);
-        const intensity = Math.min(1, (wave * 0.9 + core) * focus) * dot.opacity;
-        if (intensity < 0.035) continue;
-
-        context.fillStyle = `rgba(26, 26, 28, ${Math.min(1, intensity * 1.35)})`;
-        context.beginPath();
-        context.arc(dot.x, dot.y, 0.55 + 0.95 * intensity, 0, Math.PI * 2);
-        context.fill();
+        const swirlA = Math.sin(2 * dot.angle + dot.radius * 0.035 - time * 5);
+        const swirlB = Math.sin(-2 * dot.angle + dot.radius * 0.045 + time * 4);
+        const ripple = Math.sin(dot.radius * 0.07 - time * 5.5);
+        const focus = 0.5 + 0.5 * Math.exp(-(dot.radius * dot.radius) / (2 * 140 * 140));
+        const wave = smooth(-0.7, 1.6, swirlA * 0.72 + swirlB * 0.6 + ripple * 0.7);
+        const intensity = Math.min(1, (wave * 0.95 + 0.15) * focus) * dot.opacity;
+        const size = 0.7 + 1.8 * intensity;
+        const path = paths[Math.min(LEVELS - 1, Math.floor(intensity * LEVELS))];
+        path.moveTo(dot.x + size, dot.y);
+        path.arc(dot.x, dot.y, size, 0, Math.PI * 2);
       }
-
-      if (!reduceMotion) frame = requestAnimationFrame(draw);
+      context.clearRect(0, 0, width, height);
+      paths.forEach((path, level) => {
+        context.fillStyle = `rgba(26, 26, 28, ${(level + 1) / LEVELS})`;
+        context.fill(path);
+      });
+      if (!still) frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(frame);
+    const observer = new ResizeObserver(([entry]) => {
+      ({ width, height } = entry.contentRect);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = layout(width, height);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    });
+    observer.observe(canvas);
+
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (

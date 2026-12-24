@@ -822,3 +822,20 @@
     @apply h-[320px];
   }
 }
+@layer components {
+  .legal {
+    @apply mx-auto max-w-2xl py-10 leading-relaxed;
+  }
+  .legal h2 {
+    @apply mt-8 text-lg font-bold;
+  }
+  .legal p {
+    @apply mt-2 text-muted;
+  }
+  .tryon-reveal {
+    @apply opacity-0 blur-xl transition duration-700;
+  }
+  .tryon-reveal.is-loaded {
+    @apply opacity-100 blur-none;
+  }
+}

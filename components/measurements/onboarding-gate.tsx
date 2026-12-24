@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { ProfileStatusProvider } from "@/components/auth/profile-status";
@@ -8,6 +9,7 @@ import { loadProfile, type Profile } from "@/lib/measurement-store";
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const pathname = usePathname();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -34,7 +36,9 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   const complete = Boolean(
     profile?.name && profile.referenceImageUrl && profile.measurements,
   );
-  const showOnboarding = Boolean(user && !loading && !checking && !complete);
+  const showOnboarding = Boolean(
+    user && !loading && !checking && !complete && pathname !== "/privacy",
+  );
 
   return (
     <ProfileStatusProvider checking={loading || Boolean(user && checking)}>
