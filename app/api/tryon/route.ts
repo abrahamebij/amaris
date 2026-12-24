@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import sharp from "sharp";
 import { getProductImage } from "@/lib/channel3";
 import { getProduct } from "@/lib/products";
 import { getChannel3Product } from "@/lib/server/channel3";
@@ -9,19 +10,25 @@ import { verifyUser } from "@/lib/server/verify-user";
 const lastStart = new Map<string, number>();
 const garments = new Map<string, { id: string; expires: number }>();
 
-async function garmentId(path: string, origin: string) {
-  const cached = garments.get(path);
+async function garmentId(source: string) {
+  const cached = garments.get(source);
   if (cached && cached.expires > Date.now()) return cached.id;
-  const image = await fetch(new URL(path, origin));
-  if (!image.ok) throw new Error("The garment image could not be read.");
+  const image = await fetch(source, { headers: { "User-Agent": "Mozilla/5.0", Accept: "image/jpeg,image/png,image/*" } });
+  if (!image.ok) throw new Error("This product image can’t be used for try-on.");
+  // Retailers serve WebP, AVIF and others; Clothsy takes JPEG or PNG under 4 MB.
+  const jpeg = await sharp(Buffer.from(await image.arrayBuffer()))
+    .rotate()
+    .flatten({ background: "#ffffff" })
+    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 90 })
+    .toBuffer()
+    .catch(() => {
+      throw new Error("This product image can’t be used for try-on.");
+    });
   const form = new FormData();
-  form.append(
-    "file",
-    new Blob([await image.arrayBuffer()], { type: "image/png" }),
-    "garment.png",
-  );
+  form.append("file", new Blob([new Uint8Array(jpeg)], { type: "image/jpeg" }), "garment.jpg");
   const { id } = await clothsy("/images", { method: "POST", body: form });
-  garments.set(path, { id, expires: Date.now() + 23 * 60 * 60 * 1000 });
+  garments.set(source, { id, expires: Date.now() + 23 * 60 * 60 * 1000 });
   return id as string;
 }
 
@@ -55,9 +62,7 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         personImageUrl: photo.href,
-        ...(local
-          ? { garmentImageId: await garmentId(local.image, new URL(request.url).origin) }
-          : { garmentImageUrl: liveImage }),
+        garmentImageId: await garmentId(local ? new URL(local.image, request.url).href : liveImage),
         title: title.slice(0, 120),
         consent: true,
       }),

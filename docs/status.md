@@ -39,7 +39,8 @@
 ## Known limits
 
 - Channel3 live search has not been tested without a configured API key
-- Sizing estimates and saved products are not connected to Channel3 products
+- Saved products are not connected to Channel3 products
+- Size estimates use one general chart, not brand or garment measurements
 - Purchases are simulated; nothing is sent to the retailer
 - Retailer images that are not JPEG or PNG may be rejected by try-on
 - Retailer image use and demo checkout still need checking against Channel3 terms
@@ -79,3 +80,10 @@
 - Buy now and Add to cart through the demo checkout
 - Try-on using the retailer image
 - Search and filters kept when returning to results
+
+## Latest fixes
+
+- Fixed the blocking route error on `/shop`
+- Product cards are fully clickable, with full-bleed images and hover zoom
+- Estimated size guide on Channel3 product pages
+- Try-on converts retailer images to JPEG with `sharp`

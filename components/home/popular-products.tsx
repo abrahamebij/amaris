@@ -25,13 +25,15 @@ export function PopularProducts() {
             className="product-link"
           >
             <Card className="product">
-              <Image
+              <div className="product-media">
+<Image
                 src={product.image}
                 alt={product.name}
                 width={480}
                 height={480}
                 className="clothing-image"
               />
+</div>
               <div className="product-info">
                 <p className="product-category">{product.category}</p>
                 <h3 className="product-name">{product.name}</h3>

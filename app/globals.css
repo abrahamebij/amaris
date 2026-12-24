@@ -194,7 +194,7 @@
     @apply block text-inherit no-underline;
   }
   .product-link .card {
-    @apply h-full transition-transform duration-200 hover:-translate-y-1;
+    @apply h-full;
   }
   .product-category {
     @apply text-xs font-medium text-muted;
@@ -571,4 +571,15 @@
   .thumb { @apply size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface; }
   .thumb img { @apply size-full object-cover; }
   .thumb-active { @apply border-ink; }
+}
+
+@layer components {
+  .product { @apply overflow-hidden p-0; }
+  .product-info { @apply p-3; }
+  .product-media { @apply aspect-square overflow-hidden bg-fill; }
+  .product-media .clothing-image { @apply size-full rounded-none object-cover transition-transform duration-300; }
+  .product:hover .product-media .clothing-image { @apply scale-105; }
+  .product-detail-image-wrap { @apply overflow-hidden p-0; }
+  .product-detail-image { @apply object-cover; }
+  .size-estimate { @apply bg-fill font-semibold; }
 }

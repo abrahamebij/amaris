@@ -4,8 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
+import { FiExternalLink } from "react-icons/fi";
 import { PurchaseActions } from "@/components/shop/purchase-actions";
+import { SizeGuide } from "@/components/shop/size-guide";
+import { garmentType } from "@/lib/size-estimator";
 import { TryOn } from "@/components/store/try-on";
 import { formatOfferPrice, getBestOffer, getImageUrl, getMerchantName, getOfferCurrency, getOfferPrice, type Channel3Product } from "@/lib/channel3";
 
@@ -30,11 +32,11 @@ export function LiveProduct({ id }: { id: string }) {
   const offer = getBestOffer(product);
   const sizes = product.variants?.options?.find((option) => /size/i.test(option.name))?.values ?? [];
   const price = getOfferPrice(offer);
+  const garment = garmentType(`${product.title} ${product.category?.title ?? ""}`);
   const soldOut = offer?.availability === "OutOfStock";
 
   return (
     <section className="section product-detail">
-      <Link href="/shop" className="text-link back-link"><FiArrowLeft aria-hidden="true" /> Results</Link>
       <div className="product-detail-grid">
         <div className="product-detail-media">
           <div className="product-detail-image-wrap">
@@ -49,6 +51,12 @@ export function LiveProduct({ id }: { id: string }) {
               ))}
             </div>
           )}
+          <PurchaseActions
+            id={product.id}
+            size={sizes.length ? size : "One size"}
+            soldOut={soldOut}
+            snapshot={price === null ? null : { name: product.title, image, price, currency: getOfferCurrency(offer) }}
+          />
         </div>
         <div className="product-detail-copy">
           <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title}</p>
@@ -64,12 +72,6 @@ export function LiveProduct({ id }: { id: string }) {
               ))}
             </div>
           )}
-          <PurchaseActions
-            id={product.id}
-            size={sizes.length ? size : "One size"}
-            soldOut={soldOut}
-            snapshot={price === null ? null : { name: product.title, image, price, currency: getOfferCurrency(offer) }}
-          />
           {image && <TryOn product={{ id: product.id, name: product.title }} />}
           {offer?.url && (
             <a href={offer.url} target="_blank" rel="noopener noreferrer" className="text-link back-link">
@@ -78,6 +80,7 @@ export function LiveProduct({ id }: { id: string }) {
           )}
         </div>
       </div>
+      {garment && <SizeGuide garment={garment} offered={sizes.map((value) => value.label)} />}
     </section>
   );
 }

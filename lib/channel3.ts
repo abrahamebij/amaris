@@ -12,7 +12,7 @@ export type Channel3Offer = {
   availability?: string;
 };
 
-export type Channel3Image = string | { url?: string; src?: string };
+export type Channel3Image = string | { url?: string; src?: string; is_main_image?: boolean };
 
 export type Channel3Product = {
   id: string;
@@ -39,7 +39,8 @@ export function getImageUrl(image?: Channel3Image) {
 }
 
 export function getProductImage(product: Channel3Product) {
-  return getImageUrl(product.images?.[0]);
+  const main = product.images?.find((image) => typeof image !== "string" && image.is_main_image);
+  return getImageUrl(main ?? product.images?.[0]);
 }
 
 export function getBestOffer(product: Channel3Product) {

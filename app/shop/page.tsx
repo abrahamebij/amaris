@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ShopCatalogue } from "@/components/store/shop-catalogue";
 
@@ -10,21 +11,21 @@ type ShopPageProps = {
   searchParams: Promise<{ category?: string | string[] }>;
 };
 
-export default async function ShopPage({ searchParams }: ShopPageProps) {
-  const params = await searchParams;
-  const initialCategory =
-    typeof params.category === "string" ? params.category : "All";
+async function Catalogue({ searchParams }: ShopPageProps) {
+  const { category } = await searchParams;
+  return <ShopCatalogue initialCategory={typeof category === "string" ? category : "All"} />;
+}
+
+export default function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <>
       <section className="page-heading">
         <p className="eyebrow">THE AMARIS DISCOVERY EDIT</p>
         <h1 className="section-title">Find it across stores.</h1>
-        <p className="section-text">
-          Explore the collection and open a piece to see its size chart and
-          availability.
-        </p>
       </section>
-      <ShopCatalogue initialCategory={initialCategory} />
+      <Suspense fallback={<p className="section-text">Loading…</p>}>
+        <Catalogue searchParams={searchParams} />
+      </Suspense>
     </>
   );
 }

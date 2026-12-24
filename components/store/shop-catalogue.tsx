@@ -159,16 +159,17 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
                 const offer = getBestOffer(product);
                 const image = getProductImage(product);
                 return (
-                  <Card className="product discovery-product" key={product.id}>
-                    {image ? <Image src={image} alt={product.title} width={480} height={480} unoptimized className="clothing-image" /> : <div className="clothing-image image-fallback">Image unavailable</div>}
+                  <Link key={product.id} href={`/shop/${encodeURIComponent(product.id)}`} className="product-link">
+                  <Card className="product discovery-product">
+                    <div className="product-media">{image ? <Image src={image} alt={product.title} width={480} height={480} unoptimized className="clothing-image" /> : <div className="clothing-image image-fallback">Image unavailable</div>}</div>
                     <div className="product-info">
                       <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title ?? "Fashion"}</p>
                       <h3 className="product-name">{product.title}</h3>
                       <p className="product-price">{formatOfferPrice(offer)}</p>
                       <p className="merchant-name">{getMerchantName(offer)}</p>
-                      <Link className="button button-secondary retailer-link" href={`/shop/${encodeURIComponent(product.id)}`}>View details</Link>
-                    </div>
+                      </div>
                   </Card>
+                  </Link>
                 );
               })}
             </div>
