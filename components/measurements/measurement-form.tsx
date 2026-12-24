@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,15 @@ export function MeasurementForm({
   const [values, setValues] = useState(() => initialValues(profile));
   const [message, setMessage] = useState({ text: "", isError: false });
   const [saving, setSaving] = useState(false);
+  const [name, setName] = useState(profile?.name ?? "");
+  const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
+  const queryClient = useQueryClient();
+  const preview = photo?.url ?? profile?.referenceImageUrl;
+
+  function choosePhoto(file?: File) {
+    if (photo) URL.revokeObjectURL(photo.url);
+    setPhoto(file ? { file, url: URL.createObjectURL(file) } : null);
+  }
 
   function changeUnit(next: Unit) {
     if (next === unit) return;
@@ -54,10 +64,12 @@ export function MeasurementForm({
         text: error ?? "Check your entries.",
         isError: true,
       });
+    if (!name.trim()) return setMessage({ text: "Name is required.", isError: true });
     setSaving(true);
     try {
-      await saveProfile(uid, { measurements: data, unit });
-      setMessage({ text: "Measurements saved.", isError: false });
+      await saveProfile(uid, { name: name.trim(), measurements: data, unit, referenceImage: photo?.file });
+      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      setMessage({ text: "Profile saved.", isError: false });
     } catch {
       setMessage({ text: "Could not save. Please try again.", isError: true });
     }
@@ -66,6 +78,16 @@ export function MeasurementForm({
 
   return (
     <form className="form" onSubmit={handleSubmit} noValidate>
+      <label className="field">
+        Name
+        <Input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} />
+      </label>
+      <label className="field">
+        Reference photo
+        <Input type="file" accept="image/*" onChange={(event) => choosePhoto(event.target.files?.[0])} />
+      </label>
+      {preview && <img className="reference-preview" src={preview} alt="Your reference photo" />}
+      <h2 className="product-name">Measurements</h2>
       <div className="row">
         {(["in", "cm"] as const).map((option) => (
           <Button
@@ -103,7 +125,7 @@ export function MeasurementForm({
         </p>
       )}
       <Button type="submit" disabled={saving}>
-        {saving ? "Saving…" : "Save measurements"}
+        {saving ? "Saving…" : "Save profile"}
       </Button>
     </form>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AiInfo } from "@/components/store/ai-info";
+import { TryOnLoader } from "@/components/store/tryon-loader";
 import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
 import { runTryOn, savedResult } from "@/lib/tryon-client";
@@ -54,8 +55,9 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
         onClick={handleClick}
         className="w-full"
       >
-        {busy ? "Creating your try-on…" : user ? "Try on" : "Sign in to try on"}
+        {user ? "Try on" : "Sign in to try on"}
       </Button>
+      {busy && <TryOnLoader />}
       {error && (
         <p className="form-error" role="alert">
           {error}{" "}

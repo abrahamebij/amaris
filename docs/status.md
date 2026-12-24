@@ -87,3 +87,9 @@
 - Product cards are fully clickable, with full-bleed images and hover zoom
 - Estimated size guide on Channel3 product pages
 - Try-on converts retailer images to JPEG with `sharp`
+
+## UI polish
+
+- New shop search hero with clothing-only suggestions and typewriter placeholder
+- Animated dot loader for try-on and skeleton for product pages
+- Profile page edits name, reference photo and measurements

@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { SearchHero } from "@/components/shop/search-hero";
 import { useSearchStore } from "@/lib/search-store";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import {
   formatOfferPrice,
@@ -16,13 +17,6 @@ import {
   type Channel3SearchResponse,
 } from "@/lib/channel3";
 
-const suggestions = [
-  "Oversized black hoodie",
-  "White sneakers under $100",
-  "Minimalist summer outfits",
-  "Brown leather shoulder bag",
-  "Wide-leg trousers for work",
-];
 
 async function searchProducts(query: string, minPrice: string, maxPrice: string, pageToken?: string) {
   const response = await fetch("/api/products/search", {
@@ -48,18 +42,11 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
   const setMaxPrice = (value: string) => set({ maxPrice: value });
   const setSort = (value: string) => set({ sort: value });
   const setCategory = (value: string) => set({ category: value });
-  const [suggestionIndex, setSuggestionIndex] = useState(0);
 
   useEffect(() => {
     if (initialCategory !== "All") set({ category: initialCategory });
   }, [initialCategory, set]);
 
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setSuggestionIndex((current) => (current + 1) % suggestions.length);
-    }, 2800);
-    return () => window.clearInterval(interval);
-  }, []);
 
   const search = useInfiniteQuery({
     queryKey: ["channel3-search", query, minPrice, maxPrice],
@@ -89,40 +76,10 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
 
   const availableCategories = Array.from(new Set(allProducts.map((product) => product.category?.title).filter((value): value is string => Boolean(value))));
 
-  function submitSearch(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextQuery = input.trim();
-    if (nextQuery) {
-      setCategory("All");
-      setQuery(nextQuery);
-    }
-  }
 
   return (
     <section className="section shop-section">
-      <form className="discovery-search" onSubmit={submitSearch}>
-        <label className="discovery-search-label" htmlFor="product-search">What are you looking for?</label>
-        <div className="discovery-search-row">
-          <input
-            id="product-search"
-            className="input discovery-search-input"
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            placeholder={input ? "" : `Try “${suggestions[suggestionIndex]}”`}
-            aria-label="Search fashion products"
-          />
-          <button className="button button-primary discovery-search-button" type="submit" disabled={!input.trim() || search.isFetching}>
-            {search.isFetching ? "Searching…" : "Search"}
-          </button>
-        </div>
-        <div className="search-suggestions" aria-label="Suggested searches">
-          {suggestions.slice(0, 4).map((suggestion) => (
-            <button key={suggestion} type="button" className="suggestion-chip" onClick={() => { setInput(suggestion); setQuery(suggestion); setCategory("All"); }}>
-              {suggestion}
-            </button>
-          ))}
-        </div>
-      </form>
+      <SearchHero busy={search.isFetching} />
 
       {query ? (
         <div className="shop-results-heading">
@@ -132,13 +89,7 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
           </div>
           <button className="text-link" type="button" onClick={() => { setQuery(""); setInput(""); }}>Clear search</button>
         </div>
-      ) : (
-        <Card className="discovery-empty-state">
-          <p className="eyebrow">DISCOVER MORE</p>
-          <h2 className="section-title">One search. Multiple stores.</h2>
-          <p className="section-text">Search for a style, item, brand or budget to explore products from retailers in one place.</p>
-        </Card>
-      )}
+      ) : null}
 
       {query && (
         <>

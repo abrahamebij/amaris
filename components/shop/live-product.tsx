@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { FiExternalLink } from "react-icons/fi";
+import { ProductSkeleton } from "@/components/shop/product-skeleton";
 import { PurchaseActions } from "@/components/shop/purchase-actions";
 import { SizeGuide } from "@/components/shop/size-guide";
 import { garmentType } from "@/lib/size-estimator";
@@ -23,7 +24,7 @@ export function LiveProduct({ id }: { id: string }) {
   const [size, setSize] = useState("");
   const query = useQuery({ queryKey: ["channel3-product", id], queryFn: () => loadProduct(id), staleTime: 300_000, retry: false });
 
-  if (query.isPending) return <p className="section-text" role="status">Loading…</p>;
+  if (query.isPending) return <ProductSkeleton />;
   if (query.isError) return <p className="form-error" role="alert">{query.error.message} <Link href="/shop" className="text-link">Back to search</Link></p>;
 
   const product = query.data;

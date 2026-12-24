@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ProductSkeleton } from "@/components/shop/product-skeleton";
 import { LiveProduct } from "@/components/shop/live-product";
 
 type Props = { params: Promise<{ id: string }> };
@@ -10,7 +11,7 @@ async function Resolved({ params }: Props) {
 
 export default function LiveProductPage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="section-text">Loading…</p>}>
+    <Suspense fallback={<ProductSkeleton />}>
       <Resolved params={params} />
     </Suspense>
   );

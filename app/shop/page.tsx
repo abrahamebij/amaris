@@ -19,10 +19,6 @@ async function Catalogue({ searchParams }: ShopPageProps) {
 export default function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <>
-      <section className="page-heading">
-        <p className="eyebrow">THE AMARIS DISCOVERY EDIT</p>
-        <h1 className="section-title">Find it across stores.</h1>
-      </section>
       <Suspense fallback={<p className="section-text">Loading…</p>}>
         <Catalogue searchParams={searchParams} />
       </Suspense>

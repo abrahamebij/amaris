@@ -41,7 +41,7 @@ export function Header() {
             How it works
           </Link>
           <Link href="/profile" onClick={closeMenu}>
-            My fit
+            Profile
           </Link>
         </nav>
 

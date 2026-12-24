@@ -583,3 +583,37 @@
   .product-detail-image { @apply object-cover; }
   .size-estimate { @apply bg-fill font-semibold; }
 }
+
+@layer components {
+  .shop-hero { @apply mt-6 grid justify-items-center gap-5 rounded-2xl bg-ink px-4 py-12 text-center text-surface md:py-20; }
+  .shop-hero-title { @apply max-w-xl text-4xl leading-tight font-bold md:text-6xl; }
+  .shop-search-bar { @apply flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-surface p-2 text-ink; }
+  .shop-search-icon { @apply ml-2 size-5 shrink-0 text-muted; }
+  .shop-search-input { @apply min-w-0 flex-1 bg-transparent py-2 text-base outline-none; }
+  .shop-search-bar:focus-within { @apply outline-2 outline-offset-2 outline-surface; }
+  .shop-pills { @apply flex flex-wrap justify-center gap-2; }
+  .shop-pill { @apply cursor-pointer rounded-full border border-muted px-4 py-1.5 text-sm hover:bg-surface hover:text-ink; }
+
+  .look-tile { @apply cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface text-left; }
+  .look-image { @apply aspect-square w-full object-cover transition-transform duration-300; }
+  .look-tile:hover .look-image { @apply scale-105; }
+  .look-label { @apply relative block bg-surface p-3 font-semibold; }
+
+  .skeleton { @apply animate-pulse rounded-xl bg-line; }
+
+  .tryon-loader-label { @apply mb-2 text-sm font-medium text-muted; }
+  .tryon-loader { @apply relative aspect-3/4 w-full overflow-hidden rounded-3xl bg-ink text-surface; }
+  .tryon-dots {
+    @apply absolute inset-0;
+    background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.8px);
+    background-size: 8px 8px;
+    mask-image: linear-gradient(135deg, transparent 25%, black 50%, transparent 75%);
+    mask-size: 300% 300%;
+    animation: tryon-sweep 2.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes tryon-sweep {
+  from { mask-position: 0% 0%; }
+  to { mask-position: 100% 100%; }
+}
