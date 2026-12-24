@@ -1,0 +1,681 @@
+diff --git a/app/api/products/[id]/route.ts b/app/api/products/[id]/route.ts
+new file mode 100644
+index 0000000..3367554
+--- /dev/null
++++ b/app/api/products/[id]/route.ts
+@@ -0,0 +1,14 @@
++import { NextResponse } from "next/server";
++import { getChannel3Product } from "@/lib/server/channel3";
++
++export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
++  try {
++    const { id } = await params;
++    const product = await getChannel3Product(id);
++    if (!product) return NextResponse.json({ error: "Product not found." }, { status: 404 });
++    return NextResponse.json(product);
++  } catch (error) {
++    const message = error instanceof Error ? error.message : "Could not load the product.";
++    return NextResponse.json({ error: message }, { status: 502 });
++  }
++}
+diff --git a/app/api/tryon/route.ts b/app/api/tryon/route.ts
+index 845ed8a..9d1c876 100644
+--- a/app/api/tryon/route.ts
++++ b/app/api/tryon/route.ts
+@@ -1,5 +1,7 @@
+ import { NextResponse } from "next/server";
++import { getProductImage } from "@/lib/channel3";
+ import { getProduct } from "@/lib/products";
++import { getChannel3Product } from "@/lib/server/channel3";
+ import { clothsy } from "@/lib/server/clothsy";
+ import { verifyUser } from "@/lib/server/verify-user";
+ 
+@@ -32,8 +34,11 @@ export async function POST(request: Request) {
+     if (!uid) return fail("Sign in again to try this on.", 401);
+ 
+     const { productId, photoUrl, consent, requestId } = await request.json();
+-    const product = getProduct(String(productId));
+-    if (!product) return fail("Product not found.", 404);
++    const local = getProduct(String(productId));
++    const live = local ? null : await getChannel3Product(String(productId));
++    const title = local?.name ?? live?.title;
++    const liveImage = live ? getProductImage(live) : "";
++    if (!title || (!local && !liveImage.startsWith("https://"))) return fail("This product cannot be tried on.", 404);
+     if (consent !== true) return fail("Consent is required.", 403);
+     const photo = URL.canParse(photoUrl) ? new URL(photoUrl) : null;
+     if (photo?.protocol !== "https:" || photo.hostname !== "i.ibb.co")
+@@ -50,11 +55,10 @@ export async function POST(request: Request) {
+       },
+       body: JSON.stringify({
+         personImageUrl: photo.href,
+-        garmentImageId: await garmentId(
+-          product.image,
+-          new URL(request.url).origin,
+-        ),
+-        title: product.name,
++        ...(local
++          ? { garmentImageId: await garmentId(local.image, new URL(request.url).origin) }
++          : { garmentImageUrl: liveImage }),
++        title: title.slice(0, 120),
+         consent: true,
+       }),
+     });
+diff --git a/app/cart/page.tsx b/app/cart/page.tsx
+index 6babf70..292ec8c 100644
+--- a/app/cart/page.tsx
++++ b/app/cart/page.tsx
+@@ -6,7 +6,7 @@ import { useMemo } from "react";
+ import { Button } from "@/components/ui/button";
+ import { Card } from "@/components/ui/card";
+ import { useCartStore } from "@/lib/cart-store";
+-import { getProduct } from "@/lib/products";
++import { resolveItem } from "@/lib/cart-product";
+ 
+ export default function CartPage() {
+   const items = useCartStore((state) => state.items);
+@@ -17,7 +17,7 @@ export default function CartPage() {
+     () =>
+       items.reduce(
+         (sum, item) =>
+-          sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
++          sum + (resolveItem(item)?.price ?? 0) * item.quantity,
+         0,
+       ),
+     [items],
+@@ -30,7 +30,7 @@ export default function CartPage() {
+       </section>
+     );
+ 
+-  const validItems = items.filter((item) => getProduct(item.productId));
++  const validItems = items.filter((item) => resolveItem(item));
+   if (!validItems.length) {
+     return (
+       <section className="page-heading">
+@@ -55,10 +55,8 @@ export default function CartPage() {
+       <div className="cart-layout">
+         <div className="cart-items">
+           {validItems.map((item) => {
+-            const product = getProduct(item.productId)!;
+-            const stock =
+-              product.sizeChart.find((row) => row.size === item.size)?.stock ??
+-              0;
++            const product = resolveItem(item)!;
++            const { stock } = product;
+             return (
+               <Card
+                 key={`${item.productId}-${item.size}`}
+@@ -69,6 +67,7 @@ export default function CartPage() {
+                   alt={product.name}
+                   width={144}
+                   height={144}
++                  unoptimized={product.isLive}
+                   className="cart-item-image"
+                 />
+                 <div className="cart-item-copy">
+@@ -82,7 +81,7 @@ export default function CartPage() {
+                     </p>
+                   </div>
+                   <p className="section-text">
+-                    ${product.price.toFixed(2)} each · {stock} in stock
++                    ${product.price.toFixed(2)} each{product.isLive ? "" : ` · ${stock} in stock`}
+                   </p>
+                   <div className="cart-item-controls">
+                     <label
+diff --git a/app/checkout/page.tsx b/app/checkout/page.tsx
+index 7ba7b83..fc320be 100644
+--- a/app/checkout/page.tsx
++++ b/app/checkout/page.tsx
+@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth/auth-provider";
+ import { Button } from "@/components/ui/button";
+ import { Card } from "@/components/ui/card";
+ import { useCartStore } from "@/lib/cart-store";
+-import { getProduct } from "@/lib/products";
++import { resolveItem } from "@/lib/cart-product";
+ 
+ type MockOrder = { orderId: string; createdAt: string };
+ 
+@@ -28,7 +28,7 @@ export default function CheckoutPage() {
+     () =>
+       items.reduce(
+         (sum, item) =>
+-          sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
++          sum + (resolveItem(item)?.price ?? 0) * item.quantity,
+         0,
+       ),
+     [items],
+@@ -79,10 +79,8 @@ export default function CheckoutPage() {
+   }
+ 
+   const hasInvalidStock = items.some((item) => {
+-    const product = getProduct(item.productId);
+-    const stock =
+-      product?.sizeChart.find((row) => row.size === item.size)?.stock ?? 0;
+-    return !product || stock < item.quantity;
++    const product = resolveItem(item);
++    return !product || product.stock < item.quantity;
+   });
+ 
+   return (
+@@ -101,7 +99,7 @@ export default function CheckoutPage() {
+           <div className="divider-line" />
+           <h2 className="product-name">Items</h2>
+           {items.map((item) => {
+-            const product = getProduct(item.productId);
++            const product = resolveItem(item);
+             if (!product) return null;
+             return (
+               <div
+@@ -123,7 +121,7 @@ export default function CheckoutPage() {
+             <strong>${subtotal.toFixed(2)}</strong>
+           </div>
+           <p className="section-text">
+-            Demo only. No real payment, delivery or fulfilment is involved.
++            Demo only. No payment is taken and nothing is ordered from any retailer.
+           </p>
+           {hasInvalidStock && (
+             <p className="form-error" role="alert">
+diff --git a/app/globals.css b/app/globals.css
+index 772ec14..cdaa2b6 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -564,3 +564,11 @@
+     50% { opacity: 1; }
+   }
+ }
++
++@layer components {
++  .back-link { @apply inline-flex items-center gap-1; }
++  .thumb-row { @apply mt-3 flex gap-2 overflow-x-auto; }
++  .thumb { @apply size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface; }
++  .thumb img { @apply size-full object-cover; }
++  .thumb-active { @apply border-ink; }
++}
+diff --git a/app/shop/[id]/page.tsx b/app/shop/[id]/page.tsx
+new file mode 100644
+index 0000000..fac2e82
+--- /dev/null
++++ b/app/shop/[id]/page.tsx
+@@ -0,0 +1,17 @@
++import { Suspense } from "react";
++import { LiveProduct } from "@/components/shop/live-product";
++
++type Props = { params: Promise<{ id: string }> };
++
++async function Resolved({ params }: Props) {
++  const { id } = await params;
++  return <LiveProduct key={id} id={id} />;
++}
++
++export default function LiveProductPage({ params }: Props) {
++  return (
++    <Suspense fallback={<p className="section-text">Loading…</p>}>
++      <Resolved params={params} />
++    </Suspense>
++  );
++}
+diff --git a/components/shop/live-product.tsx b/components/shop/live-product.tsx
+new file mode 100644
+index 0000000..8e873ec
+--- /dev/null
++++ b/components/shop/live-product.tsx
+@@ -0,0 +1,83 @@
++"use client";
++
++import { useQuery } from "@tanstack/react-query";
++import Image from "next/image";
++import Link from "next/link";
++import { useState } from "react";
++import { FiArrowLeft, FiExternalLink } from "react-icons/fi";
++import { PurchaseActions } from "@/components/shop/purchase-actions";
++import { TryOn } from "@/components/store/try-on";
++import { formatOfferPrice, getBestOffer, getImageUrl, getMerchantName, getOfferCurrency, getOfferPrice, type Channel3Product } from "@/lib/channel3";
++
++async function loadProduct(id: string): Promise<Channel3Product> {
++  const response = await fetch(`/api/products/${encodeURIComponent(id)}`);
++  const data = await response.json();
++  if (!response.ok) throw new Error(data.error ?? "Could not load the product.");
++  return data;
++}
++
++export function LiveProduct({ id }: { id: string }) {
++  const [imageIndex, setImageIndex] = useState(0);
++  const [size, setSize] = useState("");
++  const query = useQuery({ queryKey: ["channel3-product", id], queryFn: () => loadProduct(id), staleTime: 300_000, retry: false });
++
++  if (query.isPending) return <p className="section-text" role="status">Loading…</p>;
++  if (query.isError) return <p className="form-error" role="alert">{query.error.message} <Link href="/shop" className="text-link">Back to search</Link></p>;
++
++  const product = query.data;
++  const images = (product.images ?? []).map(getImageUrl).filter(Boolean).slice(0, 5);
++  const image = images[imageIndex] ?? images[0] ?? "";
++  const offer = getBestOffer(product);
++  const sizes = product.variants?.options?.find((option) => /size/i.test(option.name))?.values ?? [];
++  const price = getOfferPrice(offer);
++  const soldOut = offer?.availability === "OutOfStock";
++
++  return (
++    <section className="section product-detail">
++      <Link href="/shop" className="text-link back-link"><FiArrowLeft aria-hidden="true" /> Results</Link>
++      <div className="product-detail-grid">
++        <div className="product-detail-media">
++          <div className="product-detail-image-wrap">
++            {image ? <Image src={image} alt={product.title} width={900} height={900} unoptimized className="product-detail-image" /> : <div className="product-detail-image image-fallback">Image unavailable</div>}
++          </div>
++          {images.length > 1 && (
++            <div className="thumb-row">
++              {images.map((url, index) => (
++                <button key={url} type="button" aria-label={`Image ${index + 1}`} aria-pressed={url === image} className={url === image ? "thumb thumb-active" : "thumb"} onClick={() => setImageIndex(index)}>
++                  <Image src={url} alt="" width={96} height={96} unoptimized />
++                </button>
++              ))}
++            </div>
++          )}
++        </div>
++        <div className="product-detail-copy">
++          <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title}</p>
++          <h1 className="product-detail-title">{product.title}</h1>
++          <p className="product-detail-price">{formatOfferPrice(offer)}</p>
++          {product.description && <p className="product-description">{product.description}</p>}
++          {sizes.length > 0 && (
++            <div className="row" aria-label="Size">
++              {sizes.map(({ label, available }) => (
++                <button key={label} type="button" disabled={available === "OutOfStock"} aria-pressed={size === label} className={size === label ? "filter-chip filter-chip-active" : "filter-chip"} onClick={() => setSize(label)}>
++                  {label}
++                </button>
++              ))}
++            </div>
++          )}
++          <PurchaseActions
++            id={product.id}
++            size={sizes.length ? size : "One size"}
++            soldOut={soldOut}
++            snapshot={price === null ? null : { name: product.title, image, price, currency: getOfferCurrency(offer) }}
++          />
++          {image && <TryOn product={{ id: product.id, name: product.title }} />}
++          {offer?.url && (
++            <a href={offer.url} target="_blank" rel="noopener noreferrer" className="text-link back-link">
++              {getMerchantName(offer)} <FiExternalLink aria-hidden="true" />
++            </a>
++          )}
++        </div>
++      </div>
++    </section>
++  );
++}
+diff --git a/components/shop/purchase-actions.tsx b/components/shop/purchase-actions.tsx
+new file mode 100644
+index 0000000..4e875de
+--- /dev/null
++++ b/components/shop/purchase-actions.tsx
+@@ -0,0 +1,36 @@
++"use client";
++
++import Link from "next/link";
++import { useRouter } from "next/navigation";
++import { useState } from "react";
++import { FaBagShopping, FaCartPlus } from "react-icons/fa6";
++import { Button } from "@/components/ui/button";
++import { useCartStore, type CartSnapshot } from "@/lib/cart-store";
++
++type Props = { id: string; size: string; soldOut: boolean; snapshot: CartSnapshot | null };
++
++export function PurchaseActions({ id, size, soldOut, snapshot }: Props) {
++  const addItem = useCartStore((state) => state.addItem);
++  const [added, setAdded] = useState(false);
++  const router = useRouter();
++  const disabled = soldOut || !snapshot || !size;
++
++  function add() {
++    if (!snapshot) return;
++    addItem(id, size, snapshot);
++    setAdded(true);
++  }
++
++  return (
++    <div className="product-actions">
++      <Button className="flex gap-2" disabled={disabled} onClick={() => { add(); router.push("/checkout"); }}>
++        {soldOut ? "Sold out" : size ? "Buy now" : "Choose a size"}
++        <FaBagShopping aria-hidden="true" />
++      </Button>
++      <Button variant="secondary" className="flex gap-2" disabled={disabled} onClick={add}>
++        Add to cart <FaCartPlus aria-hidden="true" />
++      </Button>
++      {added && <Link href="/cart" className="text-link" role="status">Added. View cart</Link>}
++    </div>
++  );
++}
+diff --git a/components/store/shop-catalogue.tsx b/components/store/shop-catalogue.tsx
+index 675eccc..62f4674 100644
+--- a/components/store/shop-catalogue.tsx
++++ b/components/store/shop-catalogue.tsx
+@@ -1,6 +1,8 @@
+ "use client";
+ 
+ import Image from "next/image";
++import Link from "next/link";
++import { useSearchStore } from "@/lib/search-store";
+ import { useInfiniteQuery } from "@tanstack/react-query";
+ import { useEffect, useMemo, useState } from "react";
+ import { Card } from "@/components/ui/card";
+@@ -39,14 +41,19 @@ async function searchProducts(query: string, minPrice: string, maxPrice: string,
+ }
+ 
+ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: string }) {
+-  const [input, setInput] = useState("");
+-  const [query, setQuery] = useState("");
+-  const [minPrice, setMinPrice] = useState("");
+-  const [maxPrice, setMaxPrice] = useState("");
+-  const [sort, setSort] = useState("relevance");
+-  const [category, setCategory] = useState(initialCategory);
++  const { input, query, minPrice, maxPrice, sort, category, set } = useSearchStore();
++  const setInput = (value: string) => set({ input: value });
++  const setQuery = (value: string) => set({ query: value });
++  const setMinPrice = (value: string) => set({ minPrice: value });
++  const setMaxPrice = (value: string) => set({ maxPrice: value });
++  const setSort = (value: string) => set({ sort: value });
++  const setCategory = (value: string) => set({ category: value });
+   const [suggestionIndex, setSuggestionIndex] = useState(0);
+ 
++  useEffect(() => {
++    if (initialCategory !== "All") set({ category: initialCategory });
++  }, [initialCategory, set]);
++
+   useEffect(() => {
+     const interval = window.setInterval(() => {
+       setSuggestionIndex((current) => (current + 1) % suggestions.length);
+@@ -60,7 +67,7 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
+     initialPageParam: undefined as string | undefined,
+     getNextPageParam: (lastPage) => lastPage.next_page_token ?? undefined,
+     enabled: query.length > 0,
+-    staleTime: 60_000,
++    staleTime: 300_000,
+     retry: false,
+   });
+ 
+@@ -151,7 +158,6 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
+               {products.map((product: Channel3Product) => {
+                 const offer = getBestOffer(product);
+                 const image = getProductImage(product);
+-                const href = offer?.url;
+                 return (
+                   <Card className="product discovery-product" key={product.id}>
+                     {image ? <Image src={image} alt={product.title} width={480} height={480} unoptimized className="clothing-image" /> : <div className="clothing-image image-fallback">Image unavailable</div>}
+@@ -160,7 +166,7 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
+                       <h3 className="product-name">{product.title}</h3>
+                       <p className="product-price">{formatOfferPrice(offer)}</p>
+                       <p className="merchant-name">{getMerchantName(offer)}</p>
+-                      {href ? <a className="button button-secondary retailer-link" href={href} target="_blank" rel="noopener noreferrer">View at retailer</a> : <span className="retailer-unavailable">Retailer link unavailable</span>}
++                      <Link className="button button-secondary retailer-link" href={`/shop/${encodeURIComponent(product.id)}`}>View details</Link>
+                     </div>
+                   </Card>
+                 );
+diff --git a/components/store/try-on.tsx b/components/store/try-on.tsx
+index 258d355..1f5a708 100644
+--- a/components/store/try-on.tsx
++++ b/components/store/try-on.tsx
+@@ -10,7 +10,7 @@ import { loadProfile } from "@/lib/measurement-store";
+ import { runTryOn, savedResult } from "@/lib/tryon-client";
+ import type { Product } from "@/lib/products";
+ 
+-export function TryOn({ product }: { product: Product }) {
++export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
+   const { user, loading, signIn } = useAuth();
+   const [consent, setConsent] = useState(false);
+   const [busy, setBusy] = useState(false);
+diff --git a/docs/project-brief.md b/docs/project-brief.md
+index 18f0425..78ab41b 100644
+--- a/docs/project-brief.md
++++ b/docs/project-brief.md
+@@ -5,36 +5,35 @@
+ **Repo:** github.com/abrahamebij/amaris
+ 
+ ## Problem
+-Shoppers can't tell how a piece will look on them or whether a size will fit.
++Fashion shoppers search store by store and can't tell how a piece will look on them or which size to pick.
+ 
+ ## Solution
+-A clothing store that knows your tailor measurements. Every product offers a try-on and a clear fit verdict.
++A fashion discovery app. One natural-language search finds clothing, shoes, bags and accessories from many retailers through Channel3. Each product opens inside Amaris, where the shopper can try it on and complete a demo purchase.
+ 
+-**Line:** See it on you, and know it fits before you pay.
++**Line:** Search every store. See it on you.
+ 
+ ## Core flow
+-1. Sign in with Google.
+-2. Enter tailor measurements (inches or cm).
+-3. Browse products and open one.
+-4. See the best size, what is tight or loose, and whether it is in stock.
+-5. Try it on with your own photo.
+-6. Add to cart. A warning appears if the size is unsuitable.
++1. Sign in with Google and save measurements and a reference picture.
++2. Describe what you want in the search bar.
++3. Filter results and open a product.
++4. Try it on with your photo.
++5. Buy now or add to cart. The purchase is simulated.
+ 
+-## Fit verdict
+-Calculated from each garment's size chart and the user's measurements, with a set ease allowance. No AI guessing.
++## Sizing
++Estimates based on saved measurements, never a guaranteed fit. Not yet connected to Channel3 products.
+ 
+ ## Stack
+-Next.js 16, Tailwind 4, Firebase Auth, Cloud Firestore, Clothsy AI API, Vercel, pnpm.
++Next.js 16, Tailwind 4, React Query, Zustand, react-icons, Firebase Auth, Cloud Firestore, Channel3, Clothsy AI, ImgBB, Vercel, pnpm.
+ 
+ ## Constraints
+-- Files under 300 lines, semantic class names, no inline styles or arbitrary classes.
+-- shadcn-style components.
++- Files under 300 lines (`globals.css` exempt), semantic class names, no inline styles or arbitrary classes.
+ - Light grey and charcoal black. Status colors only when needed.
+-- The Clothsy key stays on the server, and only signed-in users can spend credits.
+-- Photo consent is required. Adults only. Results are labelled AI-generated.
++- Secret keys stay on the server.
++- Do not invent product data that Channel3 does not supply.
++- Demo purchases are clearly labelled; no payment is taken and no retailer order is placed.
+ 
+ ## Judging focus
+ Try-on accuracy and latency.
+ 
+ ## Out of scope
+-Real payments, live store APIs, reviews.
++Live payments, real fulfilment, reviews.
+diff --git a/docs/status.md b/docs/status.md
+index 5ed1ac8..6da0470 100644
+--- a/docs/status.md
++++ b/docs/status.md
+@@ -1,6 +1,6 @@
+ # Amaris: Status
+ 
+-**Current phase:** Phase 3 Channel3 discovery implementation prepared; live API testing is pending a Channel3 key.
++**Current phase:** Phase 3 search and Channel3 product pages with demo purchase implemented; live testing pending.
+ 
+ ## Phases
+ 
+@@ -11,9 +11,9 @@
+ | 2. Accounts and measurements | Done |
+ | 3. Channel3 search and discovery | Implemented; live API testing pending |
+ | 4. Fit verdict | Existing implementation; Channel3 product integration pending |
+-| 5. Try-on | Existing implementation; Channel3 product integration pending |
+-| 6. Product details, saved items and purchase routing | Not started for Channel3 products |
+-| 7. Test payment integration | Not started |
++| 5. Try-on | Connected to Channel3 products; testing pending |
++| 6. Product details, saved items and purchase routing | Details and demo purchase built; saved items not started |
++| 7. Test payment integration | Not started; demo checkout only |
+ | 8. End-to-end verification | Not started |
+ 
+ ## Built
+@@ -39,7 +39,10 @@
+ ## Known limits
+ 
+ - Channel3 live search has not been tested without a configured API key
+-- Channel3 product detail, variants, sizing, saved products and Clothsy integration are not connected yet
++- Sizing estimates and saved products are not connected to Channel3 products
++- Purchases are simulated; nothing is sent to the retailer
++- Retailer images that are not JPEG or PNG may be rejected by try-on
++- Retailer image use and demo checkout still need checking against Channel3 terms
+ - Fit allowances are estimates, to be refined later
+ - Try-on cooldown is per server instance, so it is not a hard spending cap
+ - Checkout is a mock flow only; no real payments, fulfilment or inventory backend
+@@ -69,3 +72,10 @@
+ - Real payments and order persistence remain out of scope.
+ 
+ **Testing status:** Not yet tested in the user's local environment.
++
++## Channel3 product pages
++
++- Product pages inside Amaris with images, price, sizes when supplied and retailer link
++- Buy now and Add to cart through the demo checkout
++- Try-on using the retailer image
++- Search and filters kept when returning to results
+diff --git a/lib/cart-product.ts b/lib/cart-product.ts
+new file mode 100644
+index 0000000..9a9c639
+--- /dev/null
++++ b/lib/cart-product.ts
+@@ -0,0 +1,13 @@
++import type { CartItem } from "@/lib/cart-store";
++import { getProduct } from "@/lib/products";
++
++// Channel3 gives no stock counts, so live items are capped per line.
++const LIVE_LIMIT = 10;
++
++export function resolveItem(item: CartItem) {
++  if (item.live) return { ...item.live, stock: LIVE_LIMIT, isLive: true };
++  const product = getProduct(item.productId);
++  if (!product) return null;
++  const stock = product.sizeChart.find((row) => row.size === item.size)?.stock ?? 0;
++  return { name: product.name, image: product.image, price: product.price, currency: "USD", stock, isLive: false };
++}
+diff --git a/lib/cart-store.ts b/lib/cart-store.ts
+index 65f2566..4ab0dff 100644
+--- a/lib/cart-store.ts
++++ b/lib/cart-store.ts
+@@ -1,7 +1,10 @@
+ import { create } from "zustand";
+ import { createJSONStorage, persist } from "zustand/middleware";
+ 
++export type CartSnapshot = { name: string; image: string; price: number; currency: string };
++
+ export type CartItem = {
++  live?: CartSnapshot;
+   productId: string;
+   size: string;
+   quantity: number;
+@@ -10,7 +13,7 @@ export type CartItem = {
+ type CartState = {
+   items: CartItem[];
+   hydrated: boolean;
+-  addItem: (productId: string, size: string) => void;
++  addItem: (productId: string, size: string, live?: CartSnapshot) => void;
+   setQuantity: (productId: string, size: string, quantity: number) => void;
+   removeItem: (productId: string, size: string) => void;
+   clearCart: () => void;
+@@ -22,7 +25,7 @@ export const useCartStore = create<CartState>()(
+     (set) => ({
+       items: [],
+       hydrated: false,
+-      addItem: (productId, size) =>
++      addItem: (productId, size, live) =>
+         set((state) => {
+           const existing = state.items.find(
+             (item) => item.productId === productId && item.size === size,
+@@ -36,7 +39,7 @@ export const useCartStore = create<CartState>()(
+               ),
+             };
+           }
+-          return { items: [...state.items, { productId, size, quantity: 1 }] };
++          return { items: [...state.items, { productId, size, quantity: 1, live }] };
+         }),
+       setQuantity: (productId, size, quantity) =>
+         set((state) => ({
+diff --git a/lib/channel3.ts b/lib/channel3.ts
+index fd14d7d..d28caab 100644
+--- a/lib/channel3.ts
++++ b/lib/channel3.ts
+@@ -33,14 +33,19 @@ export type Channel3SearchResponse = {
+   next_page_token?: string | null;
+ };
+ 
+-export function getProductImage(product: Channel3Product) {
+-  const image = product.images?.[0];
++export function getImageUrl(image?: Channel3Image) {
+   if (typeof image === "string") return image;
+   return image?.url ?? image?.src ?? "";
+ }
+ 
++export function getProductImage(product: Channel3Product) {
++  return getImageUrl(product.images?.[0]);
++}
++
+ export function getBestOffer(product: Channel3Product) {
+   return [...(product.offers ?? [])].sort((a, b) => {
++    const stockOrder = Number(a.availability === "OutOfStock") - Number(b.availability === "OutOfStock");
++    if (stockOrder) return stockOrder;
+     const aPrice = getOfferPrice(a);
+     const bPrice = getOfferPrice(b);
+     if (aPrice === null) return 1;
+diff --git a/lib/search-store.ts b/lib/search-store.ts
+new file mode 100644
+index 0000000..7699df7
+--- /dev/null
++++ b/lib/search-store.ts
+@@ -0,0 +1,22 @@
++import { create } from "zustand";
++
++type SearchState = {
++  input: string;
++  query: string;
++  minPrice: string;
++  maxPrice: string;
++  sort: string;
++  category: string;
++  set: (values: Partial<Omit<SearchState, "set">>) => void;
++};
++
++// Kept in memory so results and filters survive opening a product and going back.
++export const useSearchStore = create<SearchState>()((set) => ({
++  input: "",
++  query: "",
++  minPrice: "",
++  maxPrice: "",
++  sort: "relevance",
++  category: "All",
++  set: (values) => set(values),
++}));
+diff --git a/lib/server/channel3.ts b/lib/server/channel3.ts
+new file mode 100644
+index 0000000..cd4c323
+--- /dev/null
++++ b/lib/server/channel3.ts
+@@ -0,0 +1,17 @@
++import type { Channel3Product } from "@/lib/channel3";
++
++export async function getChannel3Product(id: string): Promise<Channel3Product | null> {
++  const key = process.env.CHANNEL3_API_KEY;
++  if (!key) throw new Error("Product search is not configured.");
++  if (!/^[\w-]{1,80}$/.test(id)) return null;
++  const response = await fetch(`https://api.trychannel3.com/v1/products/${id}`, {
++    headers: { "x-api-key": key },
++    cache: "no-store",
++  });
++  if (response.status === 404) return null;
++  if (!response.ok) {
++    console.error("Channel3 product failed:", response.status);
++    throw new Error("This product could not be loaded. Please try again.");
++  }
++  return response.json();
++}
+diff --git a/lib/server/clothsy.ts b/lib/server/clothsy.ts
+index 9c1cb33..c1f3eab 100644
+--- a/lib/server/clothsy.ts
++++ b/lib/server/clothsy.ts
+@@ -4,8 +4,7 @@ const messages: Record<string, string> = {
+   INSUFFICIENT_CREDITS: "Try-on credits have run out.",
+   PERSON_PHOTO_REJECTED:
+     "Your photo must clearly show one adult. Update your reference picture.",
+-  UNSUPPORTED_IMAGE:
+-    "Re-upload your reference picture on your profile, then try again.",
++  UNSUPPORTED_IMAGE: "Your photo or this product image is not supported.",
+   IMAGE_TOO_LARGE:
+     "Re-upload your reference picture on your profile, then try again.",
+   RATE_LIMITED: "Too many try-ons. Wait a minute and try again.",

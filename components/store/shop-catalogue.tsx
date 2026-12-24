@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useSearchStore } from "@/lib/search-store";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
@@ -39,13 +41,18 @@ async function searchProducts(query: string, minPrice: string, maxPrice: string,
 }
 
 export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: string }) {
-  const [input, setInput] = useState("");
-  const [query, setQuery] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [sort, setSort] = useState("relevance");
-  const [category, setCategory] = useState(initialCategory);
+  const { input, query, minPrice, maxPrice, sort, category, set } = useSearchStore();
+  const setInput = (value: string) => set({ input: value });
+  const setQuery = (value: string) => set({ query: value });
+  const setMinPrice = (value: string) => set({ minPrice: value });
+  const setMaxPrice = (value: string) => set({ maxPrice: value });
+  const setSort = (value: string) => set({ sort: value });
+  const setCategory = (value: string) => set({ category: value });
   const [suggestionIndex, setSuggestionIndex] = useState(0);
+
+  useEffect(() => {
+    if (initialCategory !== "All") set({ category: initialCategory });
+  }, [initialCategory, set]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -60,7 +67,7 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.next_page_token ?? undefined,
     enabled: query.length > 0,
-    staleTime: 60_000,
+    staleTime: 300_000,
     retry: false,
   });
 
@@ -151,7 +158,6 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
               {products.map((product: Channel3Product) => {
                 const offer = getBestOffer(product);
                 const image = getProductImage(product);
-                const href = offer?.url;
                 return (
                   <Card className="product discovery-product" key={product.id}>
                     {image ? <Image src={image} alt={product.title} width={480} height={480} unoptimized className="clothing-image" /> : <div className="clothing-image image-fallback">Image unavailable</div>}
@@ -160,7 +166,7 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
                       <h3 className="product-name">{product.title}</h3>
                       <p className="product-price">{formatOfferPrice(offer)}</p>
                       <p className="merchant-name">{getMerchantName(offer)}</p>
-                      {href ? <a className="button button-secondary retailer-link" href={href} target="_blank" rel="noopener noreferrer">View at retailer</a> : <span className="retailer-unavailable">Retailer link unavailable</span>}
+                      <Link className="button button-secondary retailer-link" href={`/shop/${encodeURIComponent(product.id)}`}>View details</Link>
                     </div>
                   </Card>
                 );

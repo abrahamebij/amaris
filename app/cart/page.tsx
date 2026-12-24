@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCartStore } from "@/lib/cart-store";
-import { getProduct } from "@/lib/products";
+import { resolveItem } from "@/lib/cart-product";
 
 export default function CartPage() {
   const items = useCartStore((state) => state.items);
@@ -17,7 +17,7 @@ export default function CartPage() {
     () =>
       items.reduce(
         (sum, item) =>
-          sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
+          sum + (resolveItem(item)?.price ?? 0) * item.quantity,
         0,
       ),
     [items],
@@ -30,7 +30,7 @@ export default function CartPage() {
       </section>
     );
 
-  const validItems = items.filter((item) => getProduct(item.productId));
+  const validItems = items.filter((item) => resolveItem(item));
   if (!validItems.length) {
     return (
       <section className="page-heading">
@@ -55,10 +55,8 @@ export default function CartPage() {
       <div className="cart-layout">
         <div className="cart-items">
           {validItems.map((item) => {
-            const product = getProduct(item.productId)!;
-            const stock =
-              product.sizeChart.find((row) => row.size === item.size)?.stock ??
-              0;
+            const product = resolveItem(item)!;
+            const { stock } = product;
             return (
               <Card
                 key={`${item.productId}-${item.size}`}
@@ -69,6 +67,7 @@ export default function CartPage() {
                   alt={product.name}
                   width={144}
                   height={144}
+                  unoptimized={product.isLive}
                   className="cart-item-image"
                 />
                 <div className="cart-item-copy">
@@ -82,7 +81,7 @@ export default function CartPage() {
                     </p>
                   </div>
                   <p className="section-text">
-                    ${product.price.toFixed(2)} each · {stock} in stock
+                    ${product.price.toFixed(2)} each{product.isLive ? "" : ` · ${stock} in stock`}
                   </p>
                   <div className="cart-item-controls">
                     <label

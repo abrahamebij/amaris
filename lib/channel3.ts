@@ -33,14 +33,19 @@ export type Channel3SearchResponse = {
   next_page_token?: string | null;
 };
 
-export function getProductImage(product: Channel3Product) {
-  const image = product.images?.[0];
+export function getImageUrl(image?: Channel3Image) {
   if (typeof image === "string") return image;
   return image?.url ?? image?.src ?? "";
 }
 
+export function getProductImage(product: Channel3Product) {
+  return getImageUrl(product.images?.[0]);
+}
+
 export function getBestOffer(product: Channel3Product) {
   return [...(product.offers ?? [])].sort((a, b) => {
+    const stockOrder = Number(a.availability === "OutOfStock") - Number(b.availability === "OutOfStock");
+    if (stockOrder) return stockOrder;
     const aPrice = getOfferPrice(a);
     const bPrice = getOfferPrice(b);
     if (aPrice === null) return 1;

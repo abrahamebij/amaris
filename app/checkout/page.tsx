@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useCartStore } from "@/lib/cart-store";
-import { getProduct } from "@/lib/products";
+import { resolveItem } from "@/lib/cart-product";
 
 type MockOrder = { orderId: string; createdAt: string };
 
@@ -28,7 +28,7 @@ export default function CheckoutPage() {
     () =>
       items.reduce(
         (sum, item) =>
-          sum + (getProduct(item.productId)?.price ?? 0) * item.quantity,
+          sum + (resolveItem(item)?.price ?? 0) * item.quantity,
         0,
       ),
     [items],
@@ -79,10 +79,8 @@ export default function CheckoutPage() {
   }
 
   const hasInvalidStock = items.some((item) => {
-    const product = getProduct(item.productId);
-    const stock =
-      product?.sizeChart.find((row) => row.size === item.size)?.stock ?? 0;
-    return !product || stock < item.quantity;
+    const product = resolveItem(item);
+    return !product || product.stock < item.quantity;
   });
 
   return (
@@ -101,7 +99,7 @@ export default function CheckoutPage() {
           <div className="divider-line" />
           <h2 className="product-name">Items</h2>
           {items.map((item) => {
-            const product = getProduct(item.productId);
+            const product = resolveItem(item);
             if (!product) return null;
             return (
               <div
@@ -123,7 +121,7 @@ export default function CheckoutPage() {
             <strong>${subtotal.toFixed(2)}</strong>
           </div>
           <p className="section-text">
-            Demo only. No real payment, delivery or fulfilment is involved.
+            Demo only. No payment is taken and nothing is ordered from any retailer.
           </p>
           {hasInvalidStock && (
             <p className="form-error" role="alert">

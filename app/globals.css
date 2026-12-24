@@ -564,3 +564,11 @@
     50% { opacity: 1; }
   }
 }
+
+@layer components {
+  .back-link { @apply inline-flex items-center gap-1; }
+  .thumb-row { @apply mt-3 flex gap-2 overflow-x-auto; }
+  .thumb { @apply size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface; }
+  .thumb img { @apply size-full object-cover; }
+  .thumb-active { @apply border-ink; }
+}

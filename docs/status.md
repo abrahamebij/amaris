@@ -1,6 +1,6 @@
 # Amaris: Status
 
-**Current phase:** Phase 3 Channel3 discovery implementation prepared; live API testing is pending a Channel3 key.
+**Current phase:** Phase 3 search and Channel3 product pages with demo purchase implemented; live testing pending.
 
 ## Phases
 
@@ -11,9 +11,9 @@
 | 2. Accounts and measurements | Done |
 | 3. Channel3 search and discovery | Implemented; live API testing pending |
 | 4. Fit verdict | Existing implementation; Channel3 product integration pending |
-| 5. Try-on | Existing implementation; Channel3 product integration pending |
-| 6. Product details, saved items and purchase routing | Not started for Channel3 products |
-| 7. Test payment integration | Not started |
+| 5. Try-on | Connected to Channel3 products; testing pending |
+| 6. Product details, saved items and purchase routing | Details and demo purchase built; saved items not started |
+| 7. Test payment integration | Not started; demo checkout only |
 | 8. End-to-end verification | Not started |
 
 ## Built
@@ -39,7 +39,10 @@
 ## Known limits
 
 - Channel3 live search has not been tested without a configured API key
-- Channel3 product detail, variants, sizing, saved products and Clothsy integration are not connected yet
+- Sizing estimates and saved products are not connected to Channel3 products
+- Purchases are simulated; nothing is sent to the retailer
+- Retailer images that are not JPEG or PNG may be rejected by try-on
+- Retailer image use and demo checkout still need checking against Channel3 terms
 - Fit allowances are estimates, to be refined later
 - Try-on cooldown is per server instance, so it is not a hard spending cap
 - Checkout is a mock flow only; no real payments, fulfilment or inventory backend
@@ -69,3 +72,10 @@
 - Real payments and order persistence remain out of scope.
 
 **Testing status:** Not yet tested in the user's local environment.
+
+## Channel3 product pages
+
+- Product pages inside Amaris with images, price, sizes when supplied and retailer link
+- Buy now and Add to cart through the demo checkout
+- Try-on using the retailer image
+- Search and filters kept when returning to results

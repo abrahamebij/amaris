@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getProductImage } from "@/lib/channel3";
 import { getProduct } from "@/lib/products";
+import { getChannel3Product } from "@/lib/server/channel3";
 import { clothsy } from "@/lib/server/clothsy";
 import { verifyUser } from "@/lib/server/verify-user";
 
@@ -32,8 +34,11 @@ export async function POST(request: Request) {
     if (!uid) return fail("Sign in again to try this on.", 401);
 
     const { productId, photoUrl, consent, requestId } = await request.json();
-    const product = getProduct(String(productId));
-    if (!product) return fail("Product not found.", 404);
+    const local = getProduct(String(productId));
+    const live = local ? null : await getChannel3Product(String(productId));
+    const title = local?.name ?? live?.title;
+    const liveImage = live ? getProductImage(live) : "";
+    if (!title || (!local && !liveImage.startsWith("https://"))) return fail("This product cannot be tried on.", 404);
     if (consent !== true) return fail("Consent is required.", 403);
     const photo = URL.canParse(photoUrl) ? new URL(photoUrl) : null;
     if (photo?.protocol !== "https:" || photo.hostname !== "i.ibb.co")
@@ -50,11 +55,10 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         personImageUrl: photo.href,
-        garmentImageId: await garmentId(
-          product.image,
-          new URL(request.url).origin,
-        ),
-        title: product.name,
+        ...(local
+          ? { garmentImageId: await garmentId(local.image, new URL(request.url).origin) }
+          : { garmentImageUrl: liveImage }),
+        title: title.slice(0, 120),
         consent: true,
       }),
     });

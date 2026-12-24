@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+export type CartSnapshot = { name: string; image: string; price: number; currency: string };
+
 export type CartItem = {
+  live?: CartSnapshot;
   productId: string;
   size: string;
   quantity: number;
@@ -10,7 +13,7 @@ export type CartItem = {
 type CartState = {
   items: CartItem[];
   hydrated: boolean;
-  addItem: (productId: string, size: string) => void;
+  addItem: (productId: string, size: string, live?: CartSnapshot) => void;
   setQuantity: (productId: string, size: string, quantity: number) => void;
   removeItem: (productId: string, size: string) => void;
   clearCart: () => void;
@@ -22,7 +25,7 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       items: [],
       hydrated: false,
-      addItem: (productId, size) =>
+      addItem: (productId, size, live) =>
         set((state) => {
           const existing = state.items.find(
             (item) => item.productId === productId && item.size === size,
@@ -36,7 +39,7 @@ export const useCartStore = create<CartState>()(
               ),
             };
           }
-          return { items: [...state.items, { productId, size, quantity: 1 }] };
+          return { items: [...state.items, { productId, size, quantity: 1, live }] };
         }),
       setQuantity: (productId, size, quantity) =>
         set((state) => ({

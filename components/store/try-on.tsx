@@ -10,7 +10,7 @@ import { loadProfile } from "@/lib/measurement-store";
 import { runTryOn, savedResult } from "@/lib/tryon-client";
 import type { Product } from "@/lib/products";
 
-export function TryOn({ product }: { product: Product }) {
+export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   const { user, loading, signIn } = useAuth();
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
