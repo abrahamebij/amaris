@@ -8,7 +8,9 @@
 .loader {
   position: relative;
   width: 100%;
-  height: clamp(260px, 42vw, 380px);
+  max-width: 22rem;
+  margin-inline: auto;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
   border: 1px solid var(--color-line, #dedede);
   border-radius: 1.5rem;
