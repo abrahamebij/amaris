@@ -443,7 +443,7 @@
     @apply relative inline-flex size-10 items-center justify-center text-2xl text-ink;
   }
   .cart-count {
-    @apply absolute -top-0.5 -right-1 flex size-5 items-center justify-center rounded-full bg-[#7772d0] text-[11px] font-bold leading-none text-white;
+    @apply absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full text-[11px] bg-ink border-2 border-white font-bold leading-none text-white;
   }
   .mobile-menu-toggle {
     @apply hidden size-10 items-center justify-center rounded-lg text-2xl text-ink;
@@ -560,67 +560,149 @@
     animation: placeholder-fade 2.8s ease-in-out infinite;
   }
   @keyframes placeholder-fade {
-    0%, 100% { opacity: 0.45; }
-    50% { opacity: 1; }
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
   }
 }
 
 @layer components {
-  .back-link { @apply inline-flex items-center gap-1; }
-  .thumb-row { @apply mt-3 flex gap-2 overflow-x-auto; }
-  .thumb { @apply size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface; }
-  .thumb img { @apply size-full object-cover; }
-  .thumb-active { @apply border-ink; }
+  .back-link {
+    @apply inline-flex items-center gap-1;
+  }
+  .thumb-row {
+    @apply mt-3 flex gap-2 overflow-x-auto;
+  }
+  .thumb {
+    @apply size-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-line bg-surface;
+  }
+  .thumb img {
+    @apply size-full object-cover;
+  }
+  .thumb-active {
+    @apply border-ink;
+  }
 }
 
 @layer components {
-  .product { @apply overflow-hidden p-0; }
-  .product-info { @apply p-3; }
-  .product-media { @apply aspect-square overflow-hidden bg-fill; }
-  .product-media .clothing-image { @apply size-full rounded-none object-cover transition-transform duration-300; }
-  .product:hover .product-media .clothing-image { @apply scale-105; }
-  .product-detail-image-wrap { @apply overflow-hidden p-0; }
-  .product-detail-image { @apply object-cover; }
-  .size-estimate { @apply bg-fill font-semibold; }
+  .product {
+    @apply overflow-hidden p-0;
+  }
+  .product-info {
+    @apply p-3;
+  }
+  .product-media {
+    @apply aspect-square overflow-hidden bg-fill;
+  }
+  .product-media .clothing-image {
+    @apply size-full rounded-none object-cover transition-transform duration-300;
+  }
+  .product:hover .product-media .clothing-image {
+    @apply scale-105;
+  }
+  .product-detail-image-wrap {
+    @apply overflow-hidden p-0;
+  }
+  .product-detail-image {
+    @apply object-cover;
+  }
+  .size-estimate {
+    @apply bg-fill font-semibold;
+  }
 }
 
 @layer components {
-  .shop-hero { @apply mt-6 grid justify-items-center gap-5 rounded-2xl bg-ink px-4 py-12 text-center text-surface md:py-20; }
-  .shop-hero-title { @apply max-w-xl text-4xl leading-tight font-bold md:text-6xl; }
-  .shop-search-bar { @apply flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-surface p-2 text-ink; }
-  .shop-search-icon { @apply ml-2 size-5 shrink-0 text-muted; }
-  .shop-search-input { @apply min-w-0 flex-1 bg-transparent py-2 text-base outline-none; }
-  .shop-search-bar:focus-within { @apply outline-2 outline-offset-2 outline-surface; }
-  .shop-pills { @apply flex flex-wrap justify-center gap-2; }
-  .shop-pill { @apply cursor-pointer rounded-full border border-muted px-4 py-1.5 text-sm hover:bg-surface hover:text-ink; }
+  .shop-hero {
+    @apply mt-6 grid justify-items-center gap-5 rounded-2xl bg-ink px-4 py-12 text-center text-surface md:py-20;
+  }
+  .shop-hero-title {
+    @apply max-w-xl text-4xl leading-tight font-bold md:text-6xl;
+  }
+  .shop-search-bar {
+    @apply flex w-full max-w-2xl items-center gap-2 rounded-2xl bg-surface p-2 text-ink;
+  }
+  .shop-search-icon {
+    @apply ml-2 size-5 shrink-0 text-muted;
+  }
+  .shop-search-input {
+    @apply min-w-0 flex-1 bg-transparent py-2 text-base outline-none;
+  }
+  .shop-search-bar:focus-within {
+    @apply outline-2 outline-offset-2 outline-surface;
+  }
+  .shop-pills {
+    @apply flex flex-wrap justify-center gap-2;
+  }
+  .shop-pill {
+    @apply cursor-pointer rounded-full border border-muted px-4 py-1.5 text-sm hover:bg-surface hover:text-ink;
+  }
 
-  .look-tile { @apply cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface text-left; }
-  .look-image { @apply aspect-square w-full object-cover transition-transform duration-300; }
-  .look-tile:hover .look-image { @apply scale-105; }
-  .look-label { @apply relative block bg-surface p-3 font-semibold; }
+  .look-tile {
+    @apply cursor-pointer overflow-hidden rounded-2xl border border-line bg-surface text-left;
+  }
+  .look-image {
+    @apply aspect-square w-full object-cover transition-transform duration-300;
+  }
+  .look-tile:hover .look-image {
+    @apply scale-105;
+  }
+  .look-label {
+    @apply relative block bg-surface p-3 font-semibold;
+  }
 
-  .skeleton { @apply animate-pulse rounded-xl bg-line; }
+  .skeleton {
+    @apply animate-pulse rounded-xl bg-line;
+  }
 
-  .tryon-loader-label { @apply mb-2 text-sm font-medium text-muted; }
-  .tryon-loader { @apply relative aspect-3/4 w-full overflow-hidden rounded-3xl bg-ink text-surface; }
+  .tryon-loader-label {
+    @apply mb-2 text-sm font-medium text-muted;
+  }
+  .tryon-loader {
+    @apply relative aspect-3/4 w-full overflow-hidden rounded-3xl bg-ink text-surface;
+  }
   .tryon-dots {
     @apply absolute inset-0;
-    background-image: radial-gradient(circle, currentColor 1.2px, transparent 1.8px);
+    background-image: radial-gradient(
+      circle,
+      currentColor 1.2px,
+      transparent 1.8px
+    );
     background-size: 8px 8px;
-    mask-image: linear-gradient(135deg, transparent 25%, black 50%, transparent 75%);
+    mask-image: linear-gradient(
+      135deg,
+      transparent 25%,
+      black 50%,
+      transparent 75%
+    );
     mask-size: 300% 300%;
     animation: tryon-sweep 2.2s ease-in-out infinite alternate;
   }
 }
 
 @keyframes tryon-sweep {
-  from { mask-position: 0% 0%; }
-  to { mask-position: 100% 100%; }
+  from {
+    mask-position: 0% 0%;
+  }
+  to {
+    mask-position: 100% 100%;
+  }
 }
 
 @layer components {
-  .site-footer { @apply text-center; }
-  .footer-inner { @apply grid justify-items-center gap-3; }
-  .footer-links { @apply flex items-center justify-center gap-6 font-medium text-ink; }
-  .step-icon { @apply size-6; }
+  .site-footer {
+    @apply text-center;
+  }
+  .footer-inner {
+    @apply grid justify-items-center gap-3;
+  }
+  .footer-links {
+    @apply flex items-center justify-center gap-6 font-medium text-ink;
+  }
+  .step-icon {
+    @apply size-6;
+  }
 }
