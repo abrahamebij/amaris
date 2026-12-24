@@ -24,7 +24,7 @@ export function ProfileView() {
     };
   }, [user]);
 
-  if (loading) return <p className="section-text">Loading…</p>;
+  if (loading) return <div className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center" role="status">Loading…</div>;
   if (!user) {
     return (
       <div className="form">
@@ -33,7 +33,7 @@ export function ProfileView() {
       </div>
     );
   }
-  if (loaded?.uid !== user.uid) return <p className="section-text">Loading…</p>;
+  if (loaded?.uid !== user.uid) return <div className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center" role="status">Loading…</div>;
   if (loaded.failed)
     return (
       <p className="form-error">

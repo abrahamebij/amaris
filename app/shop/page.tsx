@@ -19,7 +19,7 @@ async function Catalogue({ searchParams }: ShopPageProps) {
 export default function ShopPage({ searchParams }: ShopPageProps) {
   return (
     <>
-      <Suspense fallback={<p className="section-text">Loading…</p>}>
+      <Suspense fallback={<div className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center" role="status">Loading…</div>}>
         <Catalogue searchParams={searchParams} />
       </Suspense>
     </>

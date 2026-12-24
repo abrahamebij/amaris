@@ -25,15 +25,15 @@ export default function CartPage() {
 
   if (!hydrated)
     return (
-      <section className="page-heading">
-        <p role="status">Loading your cart…</p>
+      <section className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center" role="status">
+        <p>Loading your cart…</p>
       </section>
     );
 
   const validItems = items.filter((item) => resolveItem(item));
   if (!validItems.length) {
     return (
-      <section className="page-heading empty-state">
+      <section className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center">
         <p className="eyebrow">YOUR BAG</p>
         <h1 className="section-title">Your cart is empty</h1>
         <p className="section-text">

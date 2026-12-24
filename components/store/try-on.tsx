@@ -55,7 +55,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   }
 
   return (
-    <div className="flex-1 self-end flex flex-col gap-2 mt-4">
+    <div className="w-full min-w-0 flex flex-col gap-2 mt-4">
       {!busy && !result && user && (
         <label className="consent">
           <input

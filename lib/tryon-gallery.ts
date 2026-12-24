@@ -48,8 +48,17 @@ export async function loadTryOnGallery(uid: string) {
 }
 
 export async function downloadTryOnImage(imageUrl: string, filename: string) {
-  const response = await fetch(imageUrl);
-  if (!response.ok) throw new Error("Could not download this try-on image.");
+  const { auth } = getFirebase();
+  const user = auth.currentUser;
+  if (!user) throw new Error("Sign in again to download this image.");
+  const token = await user.getIdToken();
+  const response = await fetch(`/api/image-download?url=${encodeURIComponent(imageUrl)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(body?.error ?? "Could not download this try-on image.");
+  }
   const blob = await response.blob();
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -58,5 +67,5 @@ export async function downloadTryOnImage(imageUrl: string, filename: string) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(objectUrl);
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }

@@ -44,10 +44,10 @@ export default function GalleryPage() {
     }
   }
 
-  if (loading || busy) return <section className="section"><p className="section-text">Loading your gallery…</p></section>;
+  if (loading || busy) return <section className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center" role="status"><p className="section-text">Loading your gallery…</p></section>;
   if (!user) {
     return (
-      <section className="section empty-state">
+      <section className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center">
         <h1 className="section-title">Your gallery</h1>
         <p className="section-text">Sign in to see your saved try-on images.</p>
         <Button onClick={() => signIn()}>Sign in with Google</Button>
@@ -56,12 +56,12 @@ export default function GalleryPage() {
   }
 
   return (
-    <section className="section">
+    <section className="section min-h-[calc(100svh-8rem)]">
       <h1 className="section-title">Your gallery</h1>
       <p className="section-text">Your saved looks, all in one place.</p>
       {error && <p className="form-error mt-4" role="alert">{error}</p>}
       {items.length === 0 ? (
-        <div className="empty-products empty-state"><p className="section-text">Your gallery is empty. Try on a product to save your first look.</p><Link className="text-link" href="/shop">Explore the shop</Link></div>
+        <div className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center"><p className="section-text">Your gallery is empty. Try on a product to save your first look.</p><Link className="text-link" href="/shop">Explore the shop</Link></div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {items.map((item) => {

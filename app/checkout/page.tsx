@@ -68,7 +68,7 @@ export default function CheckoutPage() {
   }
   if (!items.length) {
     return (
-      <section className="page-heading empty-state">
+      <section className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center">
         <h1 className="section-title">Nothing to check out</h1>
         <p className="section-text">Your cart is empty.</p>
         <Link href="/shop" className="text-link">
