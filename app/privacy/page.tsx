@@ -18,7 +18,7 @@ const sections = [
     title: "Who processes it",
     text: [
       "Google Firebase handles sign-in and stores your profile and gallery.",
-      "ImgBB hosts your reference photo. Anyone who has its link can view it.",
+      "ImgBB hosts your reference photo and try-on results. Anyone who has a link can view that image.",
       "Clothsy AI receives your reference photo and the clothing image to create a try-on.",
       "If you create a “Which one?” link, anyone who has it can see the two photos you chose. Friends sign in to vote, and we store their choice with their account ID. You can stop sharing from the fitting room before leaving the page.",
       "Channel3 receives the information needed to search for and show products. Vercel may host the app and keep basic server logs.",
