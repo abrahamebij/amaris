@@ -68,17 +68,22 @@ export function LiveProduct({ id }: { id: string }) {
           />
         </div>
         <div className="product-detail-copy">
-          <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title}</p>
+          <div className="product-byline">
+            <p className="product-category">{product.brands?.[0]?.name ?? product.category?.title}</p>
+            {offer?.url && (
+              <>
+                {(product.brands?.[0]?.name ?? product.category?.title) && <span aria-hidden="true">•</span>}
+                <a href={offer.url} target="_blank" rel="noopener noreferrer" className="product-site">
+                  {getMerchantName(offer)} <FiExternalLink aria-hidden="true" />
+                </a>
+              </>
+            )}
+          </div>
           <h1 className="product-detail-title">{product.title}</h1>
           <p className="product-detail-price">{formatOfferPrice(offer)}</p>
           {product.description && <p className="product-description">{product.description}</p>}
           <FitCard garment={garment} sizes={sizes} picked={size} onPick={setSize} />
           {image && <TryOn product={{ id: product.id, name: product.title }} />}
-          {offer?.url && (
-            <a href={offer.url} target="_blank" rel="noopener noreferrer" className="text-link back-link">
-              {getMerchantName(offer)} <FiExternalLink aria-hidden="true" />
-            </a>
-          )}
         </div>
       </div>
       {garment && <SizeGuide garment={garment} sizes={sizes} />}

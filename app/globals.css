@@ -839,3 +839,49 @@
     @apply opacity-100 blur-none;
   }
 }
+@layer components {
+  .product-byline {
+    @apply flex flex-wrap items-center gap-x-2 text-sm text-muted;
+  }
+  .product-site {
+    @apply inline-flex items-center gap-1 underline transition-colors hover:text-ink;
+  }
+  /* The chip sits on the left, so its note must open to the right. */
+  .ai-info .ai-tooltip {
+    right: auto;
+    left: 0;
+    width: max-content;
+    max-width: min(16rem, calc(100vw - 6rem));
+    white-space: normal;
+  }
+  .ai-tooltip {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition: opacity 0.2s, translate 0.2s, visibility 0.2s;
+  }
+  .ai-info:hover .ai-tooltip,
+  .ai-info:focus-within .ai-tooltip {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @media (max-width: 767px) {
+    .site-nav {
+      display: flex;
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -0.5rem;
+      transition: opacity 0.2s ease, translate 0.2s ease, visibility 0.2s;
+    }
+    .site-nav.site-nav-open {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav,
+  .ai-tooltip {
+    transition: none !important;
+  }
+}

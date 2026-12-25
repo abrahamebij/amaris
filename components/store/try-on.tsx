@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { FiDownload } from "react-icons/fi";
+import { FiDownload, FiLoader } from "react-icons/fi";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AiInfo } from "@/components/store/ai-info";
 import { TryOnLoader } from "@/components/store/tryon-loader";
@@ -17,6 +17,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   const { user, loading, signIn } = useAuth();
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ uid: string; url: string } | null>(null);
 
@@ -46,11 +47,15 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   }
 
   async function handleDownload() {
-    if (!result) return;
+    if (!result || downloading) return;
+    setDownloading(true);
+    setError("");
     try {
       await downloadTryOnImage(result.url, `amaris-try-on-${product.id}.jpg`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Download failed.");
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -97,10 +102,16 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
           <button
             type="button"
             className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm"
-            aria-label="Download try-on image"
+            aria-label={downloading ? "Downloading" : "Download try-on image"}
+            aria-busy={downloading}
+            disabled={downloading}
             onClick={handleDownload}
           >
-            <FiDownload aria-hidden="true" />
+            {downloading ? (
+              <FiLoader className="animate-spin" aria-hidden="true" />
+            ) : (
+              <FiDownload aria-hidden="true" />
+            )}
           </button>
           <AiInfo />
         </div>
