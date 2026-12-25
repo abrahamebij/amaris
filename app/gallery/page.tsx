@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FiDownload, FiLoader, FiTrash2 } from "react-icons/fi";
 import { useAuth } from "@/components/auth/auth-provider";
+import { FittingRoom } from "@/components/store/fitting-room";
 import { Button } from "@/components/ui/button";
 import { products } from "@/lib/products";
 import {
@@ -85,6 +86,8 @@ export default function GalleryPage() {
       {items.length === 0 ? (
         <div className="flex min-h-[calc(100svh-8rem)] w-full flex-col items-center justify-center gap-3 text-center"><p className="section-text">Your gallery is empty. Try on a product to save your first look.</p><Link className="text-link" href="/shop">Explore the shop</Link></div>
       ) : (
+        <>
+        <FittingRoom uid={user.uid} items={items} />
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
           {items.map((item) => {
             const localProduct = products.some((product) => product.id === item.productId);
@@ -114,6 +117,7 @@ export default function GalleryPage() {
             );
           })}
         </div>
+        </>
       )}
     </section>
   );

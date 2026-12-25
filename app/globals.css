@@ -885,3 +885,35 @@
     transition: none !important;
   }
 }
+@layer components {
+  .fitting-room {
+    @apply mt-6 grid min-w-0 gap-3;
+  }
+  .fitting-rail {
+    @apply flex snap-x snap-mandatory gap-3 overflow-x-auto;
+  }
+  .fitting-slide {
+    @apply grid w-4/5 max-w-xs shrink-0 snap-center content-start gap-2;
+  }
+  .fitting-slide > img {
+    @apply aspect-[2/3] w-full rounded-2xl bg-fill object-cover;
+  }
+  .fitting-slide figcaption {
+    @apply flex justify-center gap-2;
+  }
+  .fitting-thumbs {
+    @apply flex gap-2 overflow-x-auto;
+  }
+  .fitting-thumbs img {
+    @apply h-16 w-12 max-w-none rounded-lg object-cover;
+  }
+  .vote-grid {
+    @apply mt-4 grid max-w-2xl grid-cols-2 gap-3;
+  }
+  .vote-grid img {
+    @apply mb-2 aspect-[2/3] w-full rounded-xl object-cover;
+  }
+  .vote-grid figcaption {
+    @apply mt-1 text-center text-sm text-muted;
+  }
+}

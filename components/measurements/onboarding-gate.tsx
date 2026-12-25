@@ -9,7 +9,9 @@ import { loadProfile, type Profile } from "@/lib/measurement-store";
 
 // Reading the URL must sit inside <Suspense> so pages can still be prerendered.
 function HideOnPrivacy({ children }: { children: React.ReactNode }) {
-  return usePathname() === "/privacy" ? null : children;
+  const pathname = usePathname();
+  // Friends can vote without filling in measurements first.
+  return pathname === "/privacy" || pathname.startsWith("/vote/") ? null : children;
 }
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {

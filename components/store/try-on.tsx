@@ -6,6 +6,7 @@ import { useState } from "react";
 import { FiDownload, FiLoader } from "react-icons/fi";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AiInfo } from "@/components/store/ai-info";
+import { CompareSlider } from "@/components/store/compare-slider";
 import { TryOnLoader } from "@/components/store/tryon-loader";
 import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
@@ -19,7 +20,8 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<{ uid: string; url: string } | null>(null);
+  const [result, setResult] = useState<{ uid: string; url: string; photo: string } | null>(null);
+  const [comparing, setComparing] = useState(false);
 
   async function handleClick() {
     if (!user) return void signIn();
@@ -32,7 +34,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
       const key = `tryon:${user.uid}:${product.id}:${photoUrl}`;
       const cached = savedResult(key);
       const url = cached ?? (await runTryOn(user, product.id, photoUrl, key));
-      setResult({ uid: user.uid, url });
+      setResult({ uid: user.uid, url, photo: photoUrl });
       try {
         await saveTryOnImage(user.uid, product.id, url);
       } catch (saveError) {
@@ -90,15 +92,19 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
       )}
       {result && result.uid === user?.uid && (
         <div className="overlay-anchor">
-          <Image
-            src={result.url}
-            alt={`You wearing the ${product.name}`}
-            width={900}
-            height={1350}
-            unoptimized
-            className="tryon-image tryon-reveal"
-            onLoad={(event) => event.currentTarget.classList.add("is-loaded")}
-          />
+          {comparing ? (
+            <CompareSlider before={result.photo} after={result.url} alt={`You wearing the ${product.name}`} />
+          ) : (
+            <Image
+              src={result.url}
+              alt={`You wearing the ${product.name}`}
+              width={900}
+              height={1350}
+              unoptimized
+              className="tryon-image tryon-reveal"
+              onLoad={(event) => event.currentTarget.classList.add("is-loaded")}
+            />
+          )}
           <button
             type="button"
             className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-surface text-ink shadow-sm"
@@ -114,6 +120,9 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
             )}
           </button>
           <AiInfo />
+          <Button variant="secondary" className="mt-2 w-full" aria-pressed={comparing} onClick={() => setComparing((on) => !on)}>
+            {comparing ? "Show result only" : "Compare with my photo"}
+          </Button>
         </div>
       )}
     </div>
