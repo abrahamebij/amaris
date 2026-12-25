@@ -17,28 +17,29 @@ import {
 
 export default function GalleryPage() {
   const { user, loading, signIn } = useAuth();
-  const [items, setItems] = useState<TryOnGalleryItem[]>([]);
-  const [busy, setBusy] = useState(true);
+  const [gallery, setGallery] = useState<{ uid: string; items: TryOnGalleryItem[] } | null>(null);
   const [error, setError] = useState("");
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      setItems([]);
-      setBusy(false);
-      return;
-    }
+    if (!user) return;
     let active = true;
-    setBusy(true);
     loadTryOnGallery(user.uid)
-      .then((result) => active && setItems(result))
-      .catch(() => active && setError("Your gallery couldn’t be loaded. Please refresh and try again."))
-      .finally(() => active && setBusy(false));
+      .then((items) => active && setGallery({ uid: user.uid, items }))
+      .catch(() => {
+        if (!active) return;
+        setError("Your gallery couldn’t be loaded. Please refresh and try again.");
+        setGallery({ uid: user.uid, items: [] });
+      });
     return () => {
       active = false;
     };
   }, [user]);
+
+  // Derived, so another account's images never show while loading.
+  const items = user && gallery?.uid === user.uid ? gallery.items : [];
+  const busy = Boolean(user) && gallery?.uid !== user?.uid;
 
   async function download(item: TryOnGalleryItem) {
     if (downloadingId || !user) return;
@@ -59,7 +60,9 @@ export default function GalleryPage() {
     setDeletingId(item.id);
     try {
       await deleteTryOnImage(user.uid, item.id);
-      setItems((current) => current.filter((saved) => saved.id !== item.id));
+      setGallery((current) =>
+        current && { ...current, items: current.items.filter((saved) => saved.id !== item.id) },
+      );
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not delete this image.");
     } finally {

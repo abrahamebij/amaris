@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductView } from "@/components/store/product-view";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getProduct, products } from "@/lib/products";
 

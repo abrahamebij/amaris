@@ -31,7 +31,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
     } catch (error) {
       console.error("Firebase is not configured", error);
-      setLoading(false);
+      // Deferred so the effect doesn’t update state synchronously.
+      queueMicrotask(() => setLoading(false));
     }
   }, []);
 

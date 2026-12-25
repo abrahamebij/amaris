@@ -34,7 +34,7 @@ async function searchProducts(query: string, minPrice: string, maxPrice: string,
 }
 
 export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: string }) {
-  const { input, query, minPrice, maxPrice, sort, category, set } = useSearchStore();
+  const { query, minPrice, maxPrice, sort, category, set } = useSearchStore();
   const setInput = (value: string) => set({ input: value });
   const setQuery = (value: string) => set({ query: value });
   const setMinPrice = (value: string) => set({ minPrice: value });
@@ -57,7 +57,10 @@ export function ShopCatalogue({ initialCategory = "All" }: { initialCategory?: s
     retry: false,
   });
 
-  const allProducts = search.data?.pages.flatMap((page) => page.products) ?? [];
+  const allProducts = useMemo(
+    () => search.data?.pages.flatMap((page) => page.products) ?? [],
+    [search.data],
+  );
   const products = useMemo(() => {
     const all = allProducts;
     const filtered = category === "All"

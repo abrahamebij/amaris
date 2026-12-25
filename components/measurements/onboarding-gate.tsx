@@ -16,28 +16,23 @@ function HideOnPrivacy({ children }: { children: React.ReactNode }) {
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [checking, setChecking] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState<{ uid: string; profile: Profile | null; failed: boolean } | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      setProfile(null);
-      setFailed(false);
-      setChecking(false);
-      return;
-    }
+    if (!user) return;
     let active = true;
-    setChecking(true);
-    setFailed(false);
     loadProfile(user.uid)
-      .then((result) => active && setProfile(result))
-      .catch(() => active && setFailed(true))
-      .finally(() => active && setChecking(false));
+      .then((profile) => active && setLoaded({ uid: user.uid, profile, failed: false }))
+      .catch(() => active && setLoaded({ uid: user.uid, profile: null, failed: true }));
     return () => {
       active = false;
     };
   }, [user]);
+
+  const current = user && loaded?.uid === user.uid ? loaded : null;
+  const checking = Boolean(user) && !current;
+  const profile = current?.profile;
+  const failed = current?.failed;
 
   const complete = Boolean(
     profile?.name && profile.referenceImageUrl && profile.measurements,

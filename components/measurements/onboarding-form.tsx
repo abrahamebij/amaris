@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -136,7 +137,10 @@ export function OnboardingForm({
         {uploadingImage && <p className="section-text" role="status">Uploading reference picture…</p>}
         {referenceImageUrl && <p className="form-success">Reference picture uploaded.</p>}
         {preview && (
-          <img
+          <Image
+            width={320}
+            height={400}
+            unoptimized
             className="reference-preview"
             src={preview}
             alt="Your selected reference"

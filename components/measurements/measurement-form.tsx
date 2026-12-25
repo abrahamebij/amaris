@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { saveProfile, type Profile } from "@/lib/measurement-store";
+import { saveProfile, uploadReferenceImage, type Profile } from "@/lib/measurement-store";
 import {
   fields,
   fromCm,
@@ -67,7 +68,13 @@ export function MeasurementForm({
     if (!name.trim()) return setMessage({ text: "Name is required.", isError: true });
     setSaving(true);
     try {
-      await saveProfile(uid, { name: name.trim(), measurements: data, unit, referenceImage: photo?.file });
+      const referenceImageUrl = photo ? await uploadReferenceImage(photo.file) : undefined;
+      await saveProfile(uid, {
+        name: name.trim(),
+        measurements: data,
+        unit,
+        ...(referenceImageUrl && { referenceImageUrl }),
+      });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setMessage({ text: "Profile saved.", isError: false });
     } catch {
@@ -86,7 +93,7 @@ export function MeasurementForm({
         Reference photo
         <Input type="file" accept="image/*" onChange={(event) => choosePhoto(event.target.files?.[0])} />
       </label>
-      {preview && <img className="reference-preview" src={preview} alt="Your reference photo" />}
+      {preview && <Image width={320} height={400} unoptimized className="reference-preview" src={preview} alt="Your reference photo" />}
       <h2 className="product-name">Measurements</h2>
       <div className="row">
         {(["in", "cm"] as const).map((option) => (
