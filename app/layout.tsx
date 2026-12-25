@@ -24,6 +24,15 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={geist.variable}>
+      <head>
+        <meta property="og:title" content="Amaris" />
+        <meta property="og:description" content="See it on you, and know it fits before you pay." />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://amarisstore.vercel.app/" />
+        <meta property="og:image" content="https://i.ibb.co/whQYH9TG/opengraph-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content="https://i.ibb.co/whQYH9TG/opengraph-image.png" />
+      </head>
       <body>
         <QueryProvider>
           <AuthProvider>

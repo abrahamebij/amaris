@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
+import { MeasurementField } from "@/components/measurements/measurement-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { saveProfile, uploadReferenceImage } from "@/lib/measurement-store";
@@ -169,21 +170,13 @@ export function OnboardingForm({
 
         <div className="form-grid">
           {fields.map((field) => (
-            <label key={field.key} className="field">
-              {field.label} ({unit}){field.required ? "" : " — optional"}
-              <Input
-                type="number"
-                inputMode="decimal"
-                step="any"
-                value={values[field.key] ?? ""}
-                onChange={(event) =>
-                  setValues({
-                    ...values,
-                    [field.key]: event.target.value,
-                  })
-                }
-              />
-            </label>
+            <MeasurementField
+              key={field.key}
+              field={field}
+              caption={`${field.label} (${unit})${field.required ? "" : " — optional"}`}
+              value={values[field.key] ?? ""}
+              onChange={(value) => setValues({ ...values, [field.key]: value })}
+            />
           ))}
         </div>
 

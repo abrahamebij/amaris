@@ -1,0 +1,60 @@
+.heading,
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.top {
+  justify-content: space-between;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.info {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.info:hover {
+  background: #e9e9eb;
+}
+.dialog {
+  margin: auto;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  background: #fff;
+  color: #1a1a1c;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.dialog[open] {
+  animation: appear 0.2s ease-out;
+}
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+.image {
+  width: 100%;
+  height: auto;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
