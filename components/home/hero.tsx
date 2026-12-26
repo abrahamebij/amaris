@@ -3,7 +3,6 @@
 import Image from "next/image";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { CompareSlider } from "@/components/store/compare-slider";
 import { FiArrowUpRight, FiSearch } from "react-icons/fi";
 import { useSearchStore } from "@/lib/search-store";
@@ -58,7 +57,6 @@ export function Hero({ showcase }: { showcase: boolean }) {
           <br />
           <span>before you buy.</span>
         </h1>
-        <p className="section-text">Find it, try it on, decide, then buy from the store.</p>
         <form className="landing-search" onSubmit={search} role="search">
           <FiSearch className="landing-search-icon" aria-hidden="true" />
           <input
@@ -72,7 +70,6 @@ export function Hero({ showcase }: { showcase: boolean }) {
             <FiArrowUpRight aria-hidden="true" />
           </button>
         </form>
-        <Link href="/shop" className="button button-primary mt-4">Try it on</Link>
       </div>
 
       {showcase ? (
