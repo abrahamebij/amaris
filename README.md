@@ -6,12 +6,19 @@
 
 <p align="center">
   <a href="https://amarisstore.vercel.app/">Live demo</a> ·
-  HackTheFashion Global ’26 · Track: Try-On Commerce
+  Try-on commerce across many retailers
 </p>
+
+Amaris is a shopping layer for online fashion: search across stores, try a piece on your own photo, estimate your size, ask a friend, then buy from the retailer.
 
 ## The problem
 
 Online shoppers jump between stores and still can’t tell how a piece will look on them. That doubt costs sales and drives returns.
+
+## Who it’s for
+
+- **Shoppers** who buy from several brands and want to see a piece on themselves first.
+- **Fashion retailers**, later, who want try-on without building it.
 
 ## The solution
 
@@ -24,6 +31,7 @@ Amaris puts discovery and try-on in one place. Describe what you want, open a pr
 - **Before/after slider** to compare the result with your original photo.
 - **Fitting room** to swipe through saved looks without spending more try-ons.
 - **“Which one?” links**, so friends can vote between two looks.
+- **Measurement guides**: an illustration beside each field shows where to measure.
 - **Size estimates** from saved measurements. They are estimates, not a fit guarantee.
 - **Gallery** with download and delete.
 - **Demo checkout.** Purchases are simulated and no payment details are collected.
@@ -35,6 +43,49 @@ Amaris puts discovery and try-on in one place. Describe what you want, open a pr
 | ![Product search](public/screenshots/1.png) | ![Virtual try-on](public/screenshots/2.png) |
 | **Fitting room** | **Which one?** |
 | ![Fitting room](public/screenshots/3.png) | ![Friend vote](public/screenshots/4.png) |
+
+## Business model
+
+These are planned. Amaris has no revenue to report yet.
+
+| Stream | How it works |
+| --- | --- |
+| Affiliate commission | Product links come from Channel3, which supports commissions on merchant sales |
+| Retailer widget | Monthly and usage fees for try-on on a store’s product pages |
+| Shopper packs | A few free try-ons, then paid credits |
+
+## Competition
+
+Try-on already exists. Our bet is on joining it to cross-store shopping and a second opinion.
+
+| Alternative | What it does well | Where Amaris differs |
+| --- | --- | --- |
+| Google’s virtual try-on | Huge product reach inside Google’s shopping surfaces | Adds a saved fitting room, friend voting and size estimates in one flow |
+| Retailer try-on, such as Zara’s | Tied closely to the store’s own catalogue | Searches across many retailers |
+| Standalone try-on apps | Quick try-ons from a photo or screenshot | Starts from searchable products with links to buy |
+| Size charts and fit quizzes | Cheap and familiar | Pairs a size estimate with a visual preview |
+
+**Risks we’re watching:** large platforms can copy features, try-on has a cost per image, and shoppers need to trust us with their photos.
+
+## Next 90 days
+
+These are targets, not results.
+
+| When | Focus | What we’ll do | Measure |
+| --- | --- | --- | --- |
+| Days 1–30 | Learn from shoppers | Test with 50 people and fix where they get stuck | Try-ons per user, shares per look |
+| Days 31–60 | Prove revenue | Confirm affiliate tracking and follow outbound clicks | Click-through rate, first commission |
+| Days 61–90 | Test retailer demand | Offer a widget pilot to 3 stores | Pilots agreed, conversion with and without try-on |
+
+## Architecture
+
+| Layer | Responsibility |
+| --- | --- |
+| `app/`, `components/` | Next.js App Router pages and feature UI |
+| `app/api/` | Server routes for search, photo upload, try-on and download |
+| `lib/server/` | Provider clients, secrets and user verification |
+| Firebase | Google sign-in; profiles, gallery and votes in Firestore |
+| ImgBB | Reference photos and try-on results |
 
 ## Clothsy AI integration
 
@@ -149,13 +200,12 @@ service cloud.firestore {
 
 </details>
 
-## What’s next
+## Beyond 90 days
 
 - Size estimates matched to each retailer’s size chart.
 - Full outfit try-on across brands.
 - Background try-on with a “your look is ready” alert.
-
-Design and code conventions are in [`DESIGN.md`](DESIGN.md).
+- Permanent deletion of hosted images when a shopper removes a look.
 
 ## License
 
