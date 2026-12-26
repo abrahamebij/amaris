@@ -4,10 +4,11 @@ import Image from "next/image";
 import { useState } from "react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { FitVerdict } from "@/components/store/fit-verdict";
-import { ProductActions } from "@/components/store/product-actions";
 import { TryOn } from "@/components/store/try-on";
 import { Badge } from "@/components/ui/badge";
 import type { Product } from "@/lib/products";
+
+const ignoreFit = () => {};
 
 export function ProductView({ product }: { product: Product }) {
   const { user } = useAuth();
@@ -15,7 +16,6 @@ export function ProductView({ product }: { product: Product }) {
   const [closest, setClosest] = useState<{ uid: string; size: string } | null>(
     null,
   );
-  const [fitSuitable, setFitSuitable] = useState<boolean | null>(null);
 
   const fitted = closest && closest.uid === user?.uid ? closest.size : null;
   const selected = picked ?? fitted ?? product.sizeChart[0].size;
@@ -42,11 +42,6 @@ export function ProductView({ product }: { product: Product }) {
             {stock > 0 ? `${stock} in stock` : "Sold out"}
           </span>
         </div>
-        <ProductActions
-          product={product}
-          selectedSize={selected}
-          fitSuitable={fitSuitable}
-        />
       </div>
       <div className="product-detail-copy">
         <Badge>{product.category}</Badge>
@@ -58,7 +53,7 @@ export function ProductView({ product }: { product: Product }) {
           picked={picked}
           onPick={setPicked}
           onFit={setClosest}
-          onSelectionFit={setFitSuitable}
+          onSelectionFit={ignoreFit}
         />
         <TryOn product={product} />
       </div>

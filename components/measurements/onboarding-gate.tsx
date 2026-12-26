@@ -11,7 +11,7 @@ import { loadProfile, type Profile } from "@/lib/measurement-store";
 function HideOnPrivacy({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Friends can vote without filling in measurements first.
-  return pathname === "/privacy" || pathname.startsWith("/vote/") ? null : children;
+  return pathname === "/privacy" || pathname === "/retailers" || pathname.startsWith("/vote/") ? null : children;
 }
 
 export function OnboardingGate({ children }: { children: React.ReactNode }) {

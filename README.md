@@ -34,7 +34,10 @@ Amaris puts discovery and try-on in one place. Describe what you want, open a pr
 - **Measurement guides**: an illustration beside each field shows where to measure.
 - **Size estimates** from saved measurements. They are estimates, not a fit guarantee.
 - **Gallery** with download and delete.
-- **Demo checkout.** Purchases are simulated and no payment details are collected.
+- **Buy at the retailer**, straight from the product page.
+- **“Would you wear this?”** feedback on each result.
+- **For retailers** page with pilot sign-up.
+- **Anonymous funnel counts** for try-ons, shares and store clicks.
 
 ## Screenshots
 
@@ -189,6 +192,35 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['choice'])
           && request.resource.data.choice in [0, 1];
       }
+    }
+
+    match /events/{eventId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'productId', 'createdAt'])
+        && request.resource.data.name in ['tryon', 'share', 'buy_click']
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() <= 200
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /feedback/{feedbackId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'productId', 'verdict', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.productId is string
+        && request.resource.data.productId.size() <= 200
+        && request.resource.data.verdict in ['yes', 'no', 'looks_off']
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /pilotRequests/{requestId} {
+      allow create: if request.resource.data.keys().hasOnly(['store', 'email', 'website', 'createdAt'])
+        && request.resource.data.store is string
+        && request.resource.data.store.size() > 0 && request.resource.data.store.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() > 3 && request.resource.data.email.size() <= 200
+        && request.resource.data.website is string
+        && request.resource.data.website.size() <= 200
+        && request.resource.data.createdAt == request.time;
     }
 
     match /{document=**} {

@@ -6,13 +6,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { FiExternalLink } from "react-icons/fi";
 import { ProductSkeleton } from "@/components/shop/product-skeleton";
-import { bestSize, FitCard } from "@/components/shop/fit-card";
-import { PurchaseActions } from "@/components/shop/purchase-actions";
+import { FitCard } from "@/components/shop/fit-card";
+import { BuyButton } from "@/components/shop/buy-button";
 import { SizeGuide } from "@/components/shop/size-guide";
 import { garmentType } from "@/lib/size-estimator";
-import { useSizeEstimate } from "@/lib/use-size-estimate";
 import { TryOn } from "@/components/store/try-on";
-import { formatOfferPrice, getBestOffer, getImageUrl, getMerchantName, getOfferCurrency, getOfferPrice, type Channel3Product } from "@/lib/channel3";
+import { formatOfferPrice, getBestOffer, getImageUrl, getMerchantName, type Channel3Product } from "@/lib/channel3";
 
 async function loadProduct(id: string): Promise<Channel3Product> {
   const response = await fetch(`/api/products/${encodeURIComponent(id)}`);
@@ -28,7 +27,6 @@ export function LiveProduct({ id }: { id: string }) {
 
   const title = query.data ? `${query.data.title} ${query.data.category?.title ?? ""}` : "";
   const garment = garmentType(title);
-  const { estimate } = useSizeEstimate(garment);
 
   if (query.isPending) return <ProductSkeleton />;
   if (query.isError) return <p className="form-error" role="alert">{query.error.message} <Link href="/shop" className="text-link">Back to search</Link></p>;
@@ -38,8 +36,6 @@ export function LiveProduct({ id }: { id: string }) {
   const image = images[imageIndex] ?? images[0] ?? "";
   const offer = getBestOffer(product);
   const sizes = product.variants?.options?.find((option) => /size/i.test(option.name))?.values ?? [];
-  const price = getOfferPrice(offer);
-  const selected = size || bestSize(sizes, estimate);
   const stockLabel = offer?.availability === "OutOfStock" ? "Sold out" : offer?.availability === "InStock" ? "In stock" : "";
   const soldOut = offer?.availability === "OutOfStock";
 
@@ -60,12 +56,6 @@ export function LiveProduct({ id }: { id: string }) {
               ))}
             </div>
           )}
-          <PurchaseActions
-            id={product.id}
-            size={sizes.length ? selected : "One size"}
-            soldOut={soldOut}
-            snapshot={price === null ? null : { name: product.title, image, price, currency: getOfferCurrency(offer) }}
-          />
         </div>
         <div className="product-detail-copy">
           <div className="product-byline">
@@ -84,6 +74,9 @@ export function LiveProduct({ id }: { id: string }) {
           {product.description && <p className="product-description">{product.description}</p>}
           <FitCard garment={garment} sizes={sizes} picked={size} onPick={setSize} />
           {image && <TryOn product={{ id: product.id, name: product.title }} />}
+          {offer?.url && (
+            <BuyButton url={offer.url} retailer={getMerchantName(offer)} productId={product.id} soldOut={soldOut} />
+          )}
         </div>
       </div>
       {garment && <SizeGuide garment={garment} sizes={sizes} />}

@@ -26,7 +26,7 @@ const sections = [
   },
   {
     title: "Cookies and browser storage",
-    text: ["We use browser storage, and our sign-in provider may use cookies, to keep you signed in, save your cart, reuse recent try-on results and remember that you closed the cookie notice. We add no advertising or analytics trackers."],
+    text: ["We use browser storage, and our sign-in provider may use cookies, to keep you signed in, reuse recent try-on results and remember that you closed the cookie notice. We add no advertising or third-party analytics trackers."],
   },
   {
     title: "Your choices",
@@ -36,8 +36,16 @@ const sections = [
     ],
   },
   {
-    title: "Age and demo purchases",
-    text: ["Try-on is only for people aged 18 or older, using a photo of themselves. Purchases are simulated, and no payment details are collected."],
+    title: "Feedback, counts and pilot requests",
+    text: [
+      "If you answer “Would you wear this?”, we store your answer with your account ID and the product.",
+      "We count try-ons, shares and store clicks with the product and time, without your name or account ID.",
+      "Retailers who request a pilot give us a store name, email and optional website, which we use only to reply.",
+    ],
+  },
+  {
+    title: "Age and purchases",
+    text: ["Try-on is only for people aged 18 or older, using a photo of themselves. Purchases happen on the retailer’s site under its own policy. Amaris collects no payment details and may earn a commission."],
   },
 ];
 
@@ -45,7 +53,7 @@ export default function PrivacyPage() {
   return (
     <article className="legal">
       <h1 className="section-title">Privacy policy</h1>
-      <p className="section-text">Last updated 24 December 2026</p>
+      <p className="section-text">Last updated 26 December 2026</p>
       {sections.map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>

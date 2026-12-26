@@ -1,17 +1,18 @@
-import { FiCamera, FiSearch, FiSliders } from "react-icons/fi";
+import { FiCamera, FiCheckCircle, FiSearch, FiShoppingBag } from "react-icons/fi";
 import { Card } from "@/components/ui/card";
 
 const steps = [
-  { Icon: FiSearch, title: "Describe it", text: "Type what you want, with a budget if you have one." },
-  { Icon: FiSliders, title: "Check your size", text: "Your measurements suggest the size to pick." },
-  { Icon: FiCamera, title: "Try it on", text: "See the piece on your own photo before buying." },
+  { Icon: FiSearch, title: "1. Find", text: "Describe what you want and search across retailers." },
+  { Icon: FiCamera, title: "2. Try", text: "See the piece on your own photo." },
+  { Icon: FiCheckCircle, title: "3. Decide", text: "Check your size, compare and ask a friend." },
+  { Icon: FiShoppingBag, title: "4. Buy", text: "Finish your purchase at the retailer." },
 ];
 
 export function HowItWorks() {
   return (
     <section id="how" className="section">
-      <h2 className="section-title text-center">From search to mirror</h2>
-      <div className="grid-three">
+      <h2 className="section-title text-center">From search to checkout</h2>
+      <div className="journey">
         {steps.map(({ Icon, title, text }) => (
           <Card key={title}>
             <Icon className="step-icon" aria-hidden="true" />

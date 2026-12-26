@@ -3,6 +3,8 @@
 import Image from "next/image";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { CompareSlider } from "@/components/store/compare-slider";
 import { FiArrowUpRight, FiSearch } from "react-icons/fi";
 import { useSearchStore } from "@/lib/search-store";
 import { useTypewriter } from "@/lib/use-typewriter";
@@ -33,7 +35,7 @@ const editorialLooks = [
   },
 ];
 
-export function Hero() {
+export function Hero({ showcase }: { showcase: boolean }) {
   const router = useRouter();
   const { input, set } = useSearchStore();
   const placeholder = useTypewriter(examples, !input);
@@ -52,10 +54,11 @@ export function Hero() {
     <section className="landing-hero" aria-labelledby="landing-hero-title">
       <div className="landing-hero-copy">
         <h1 id="landing-hero-title" className="landing-hero-title">
-          A better way
+          See it on you
           <br />
-          to <span>find your fit.</span>
+          <span>before you buy.</span>
         </h1>
+        <p className="section-text">Find it, try it on, decide, then buy from the store.</p>
         <form className="landing-search" onSubmit={search} role="search">
           <FiSearch className="landing-search-icon" aria-hidden="true" />
           <input
@@ -69,16 +72,24 @@ export function Hero() {
             <FiArrowUpRight aria-hidden="true" />
           </button>
         </form>
+        <Link href="/shop" className="button button-primary mt-4">Try it on</Link>
       </div>
 
-      <div className="landing-hero-art" aria-label="A selection of fashion pieces">
-        <div className="landing-art-orbit" />
-        {editorialLooks.map((look) => (
-          <div className={look.className} key={look.image}>
-            <Image src={look.image} alt={look.alt} fill sizes="(max-width: 767px) 42vw, 22vw" priority />
-          </div>
-        ))}
-      </div>
+      {showcase ? (
+        <div className="landing-compare">
+          <CompareSlider before="/showcase/before.jpg" after="/showcase/after.jpg" alt="AI try-on preview on the same person" />
+          <p className="section-text text-center">Drag to compare. The result is an AI preview.</p>
+        </div>
+      ) : (
+        <div className="landing-hero-art" aria-label="A selection of fashion pieces">
+          <div className="landing-art-orbit" />
+          {editorialLooks.map((look) => (
+            <div className={look.className} key={look.image}>
+              <Image src={look.image} alt={look.alt} fill sizes="(max-width: 767px) 42vw, 22vw" priority />
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

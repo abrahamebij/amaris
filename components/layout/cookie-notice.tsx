@@ -47,7 +47,7 @@ export function CookieNotice() {
         <p className={styles.title}>One tiny cookie talk</p>
         <p className={styles.text}>
           We only use cookies and browser storage to keep you signed in and remember your
-          cart and try-ons. No ad trackers. <Link href="/privacy">Privacy policy</Link>
+          try-ons. We count try-ons, shares and store clicks without your name. No ad trackers. <Link href="/privacy">Privacy policy</Link>
         </p>
         <button type="button" className="button button-primary" onClick={dismiss}>
           Got it

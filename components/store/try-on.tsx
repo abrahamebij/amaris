@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
 import { runTryOn, savedResult } from "@/lib/tryon-client";
 import { downloadTryOnImage, saveTryOnImage } from "@/lib/tryon-gallery";
+import { track } from "@/lib/track";
+import { Verdict } from "@/components/store/verdict";
 import type { Product } from "@/lib/products";
 
 export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
@@ -35,6 +37,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
       const cached = savedResult(key);
       const url = cached ?? (await runTryOn(user, product.id, photoUrl, key));
       setResult({ uid: user.uid, url, photo: photoUrl });
+      if (!cached) track("tryon", product.id);
       try {
         await saveTryOnImage(user.uid, product.id, url);
       } catch (saveError) {
@@ -123,6 +126,7 @@ export function TryOn({ product }: { product: Pick<Product, "id" | "name"> }) {
           <Button variant="secondary" className="mt-2 w-full" aria-pressed={comparing} onClick={() => setComparing((on) => !on)}>
             {comparing ? "Show result only" : "Compare with my photo"}
           </Button>
+          <Verdict key={result.url} uid={result.uid} productId={product.id} />
         </div>
       )}
     </div>

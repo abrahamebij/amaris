@@ -6,6 +6,7 @@ import { CompareSlider } from "@/components/store/compare-slider";
 import { Button } from "@/components/ui/button";
 import { loadProfile } from "@/lib/measurement-store";
 import { createPoll, deletePoll } from "@/lib/poll";
+import { track } from "@/lib/track";
 import type { TryOnGalleryItem } from "@/lib/tryon-gallery";
 
 export function FittingRoom({ uid, items }: { uid: string; items: TryOnGalleryItem[] }) {
@@ -40,6 +41,7 @@ export function FittingRoom({ uid, items }: { uid: string; items: TryOnGalleryIt
       const id = pollId || (await createPoll(uid, chosen));
       setPollId(id);
       const url = `${location.origin}/vote/${id}`;
+      track("share");
       try {
         if (navigator.share) await navigator.share({ title: "Which one?", url });
         else await navigator.clipboard.writeText(url);

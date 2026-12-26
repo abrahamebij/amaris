@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { FiMenu, FiX } from "react-icons/fi";
 import { AuthButton } from "@/components/auth/auth-button";
-import { CartLink } from "@/components/layout/cart-link";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -31,9 +30,6 @@ export function Header() {
           className={`site-nav${menuOpen ? " site-nav-open" : ""}`}
           aria-label="Main navigation"
         >
-          <Link href="/" onClick={closeMenu}>
-            Home
-          </Link>
           <Link href="/shop" onClick={closeMenu}>
             Shop
           </Link>
@@ -42,6 +38,9 @@ export function Header() {
           </Link>
           <Link href="/profile" onClick={closeMenu}>
             Profile
+          </Link>
+          <Link href="/retailers" onClick={closeMenu}>
+            For retailers
           </Link>
           <Link href="/privacy" onClick={closeMenu}>
             Privacy
@@ -52,7 +51,6 @@ export function Header() {
         </nav>
 
         <div className="site-header-actions">
-          <CartLink />
           <div className="desktop-auth">
             <AuthButton />
           </div>
